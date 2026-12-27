@@ -40,7 +40,7 @@ createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/payments') {
       const input = await body(req);
       const requestId = input.requestId || `web-${randomUUID()}`;
-      const result = await client.createStkPush({ ...input, requestId, tillId: process.env.LEETEC_TILL_ID || undefined });
+      const result = await client.createStkPush({ ...input, requestId });
       return json(res, 202, { accepted: true, requestId, provider: result });
     }
     if (req.method === 'GET' && url.pathname === '/payments/status') {

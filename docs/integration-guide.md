@@ -39,7 +39,7 @@ Call `POST /api/v1/stkpush` with JSON like this:
 }
 ```
 
-`phoneNumber`, `amount`, `accountReference`, and a unique `requestId` are required. Use a Kenyan phone number and a positive whole-KES amount. Add `tillId` only when selecting an active payout method explicitly.
+`phoneNumber`, `amount`, `accountReference`, and a unique `requestId` are required. Use a Kenyan phone number and a positive whole-KES amount. LeeTec routes the collection through the active payout method configured in the workspace; no Till ID is needed in the request.
 
 Generate or persist the request ID in your order database before calling LeeTec. Reuse the same request ID only when retrying the same payment. Do not create a new request ID for an uncertain retry unless your business rules intentionally create a second payment attempt.
 
@@ -117,7 +117,7 @@ Known LeeTec workspace errors include:
 | HTTP status | Code | Meaning | Operator action |
 | --- | --- | --- | --- |
 | `402` | `INSUFFICIENT_WALLET_FUNDS` | The LeeTec wallet cannot cover applicable platform fees. | Fund the wallet or contact the account operator. |
-| `412` | `PAYOUT_METHOD_REQUIRED` | No active Till, PayBill, or Bank is available for routing. | Activate a payout method or pass a valid active `tillId`. |
+| `412` | `PAYOUT_METHOD_REQUIRED` | No active Till, PayBill, or Bank is available for routing. | Activate a payout method in the LeeTec workspace. |
 
 Also handle authentication failures, validation errors, rate limits, network failures, and unexpected 5xx responses. Retry only transient network or server failures. Do not blindly retry validation, authentication, payout configuration, or insufficient-funds errors.
 

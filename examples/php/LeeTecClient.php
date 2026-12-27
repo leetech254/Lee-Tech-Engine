@@ -35,12 +35,11 @@ final class LeeTecClient
         return $body;
     }
 
-    public function createStkPush(string $phoneNumber, int $amount, string $accountReference, string $requestId, ?string $tillId = null): mixed
+    public function createStkPush(string $phoneNumber, int $amount, string $accountReference, string $requestId): mixed
     {
         if (!preg_match('/^254\d{9}$/', $phoneNumber)) throw new InvalidArgumentException('phoneNumber must use 254XXXXXXXXX format');
         if ($amount <= 0) throw new InvalidArgumentException('amount must be a positive whole-KES integer');
         $payload = compact('phoneNumber', 'amount', 'accountReference', 'requestId');
-        if ($tillId !== null && $tillId !== '') $payload['tillId'] = $tillId;
         return $this->request('/api/v1/stkpush', 'POST', $payload);
     }
 

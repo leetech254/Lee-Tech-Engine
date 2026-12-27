@@ -40,12 +40,12 @@ export class LeeTecClient {
     return payload;
   }
 
-  createStkPush({ phoneNumber, amount, accountReference, requestId, tillId }) {
+  createStkPush({ phoneNumber, amount, accountReference, requestId }) {
     if (!/^254\d{9}$/.test(String(phoneNumber))) throw new Error('phoneNumber must be a Kenyan number in 254XXXXXXXXX format');
     if (!Number.isInteger(amount) || amount <= 0) throw new Error('amount must be a positive whole-KES integer');
     if (!accountReference) throw new Error('accountReference is required');
     if (!requestId) throw new Error('requestId is required');
-    return this.request('/api/v1/stkpush', { method: 'POST', body: { phoneNumber, amount, accountReference, requestId, ...(tillId ? { tillId } : {}) } });
+    return this.request('/api/v1/stkpush', { method: 'POST', body: { phoneNumber, amount, accountReference, requestId } });
   }
 
   getTransactionStatus(requestId) {

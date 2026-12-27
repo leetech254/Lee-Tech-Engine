@@ -39,13 +39,12 @@ class LeeTecClient:
             except json.JSONDecodeError: body = raw
             raise LeeTecApiError(error.code, body) from error
 
-    def create_stk_push(self, phone_number, amount, account_reference, request_id, till_id=None):
+    def create_stk_push(self, phone_number, amount, account_reference, request_id):
         if not isinstance(amount, int) or amount <= 0:
             raise ValueError("amount must be a positive whole-KES integer")
         if not str(phone_number).isdigit() or not str(phone_number).startswith("254"):
             raise ValueError("phone_number must use 254XXXXXXXXX format")
         payload = {"phoneNumber": phone_number, "amount": amount, "accountReference": account_reference, "requestId": request_id}
-        if till_id: payload["tillId"] = till_id
         return self._request("/api/v1/stkpush", "POST", payload)
 
     def get_transaction_status(self, request_id):
