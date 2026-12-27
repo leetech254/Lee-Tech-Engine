@@ -70,6 +70,8 @@ Open the [public LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Te
 
 The public page also has copy buttons for the environment, browser, and server-side request snippets. Add authentication, CSRF protection, order persistence, rate limiting, and server-side order reconciliation before exposing a similar payment page to real customers.
 
+The page also provides **Direct one-time LeeTec test** for a restricted test key. The key is held only in page memory, is not persisted in `localStorage`, and is cleared from the input after the request. Direct mode requires LeeTec CORS permission for the Pages origin. It is for temporary testing only; use the server-side backend mode for production and never use a production key in a public browser page.
+
 ## 5. Use the GitHub Pages developer portal
 
 The repository publishes a static developer portal at [https://leetech254.github.io/Lee-Tech-Engine/](https://leetech254.github.io/Lee-Tech-Engine/). GitHub Pages can host the form and documentation, but it cannot safely store a LeeTec API key or run the server-side payment proxy.

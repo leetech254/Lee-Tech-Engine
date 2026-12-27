@@ -45,7 +45,12 @@
 
   <section class="card" style="margin-top:1rem">
     <h2>STK Push tester</h2>
-    <p class="muted">Enter the public HTTPS URL of your deployed copy of <code>examples/node/server.mjs</code>. This page is ready for a public website backend.</p>
+    <p class="muted">Enter the public HTTPS URL of your deployed copy of <code>examples/node/server.mjs</code>. This is the recommended mode for websites.</p>
+    <label><input id="direct-mode" type="checkbox" style="width:auto;margin-right:.4rem"> Direct one-time LeeTec test</label>
+    <p class="warning" id="direct-warning" hidden><strong>Test-only mode:</strong> the key is used in memory for this page session, is not saved, and is cleared after the request. Use only a restricted test key. Direct browser calls work only if LeeTec allows your website origin with CORS.</p>
+    <label id="api-key-row" hidden>Temporary LeeTec API key
+      <input id="direct-key" type="password" autocomplete="off" placeholder="Paste a test key for this session">
+    </label>
     <form id="payment-form">
       <label>Backend URL
         <input id="backend" type="url" placeholder="https://your-api.example.com" required>
@@ -106,35 +111,52 @@ const payment = await response.json();</code></pre>
 <script>
   const form = document.querySelector('#payment-form');
   const backendInput = document.querySelector('#backend');
+  const directMode = document.querySelector('#direct-mode');
+  const directWarning = document.querySelector('#direct-warning');
+  const directKeyInput = document.querySelector('#direct-key');
+  const apiKeyRow = document.querySelector('#api-key-row');
   const button = document.querySelector('#submit');
   const result = document.querySelector('#result');
   backendInput.value = localStorage.getItem('leetecBackendUrl') || '';
   const show = value => { result.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2); };
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  directMode.addEventListener('change', () => {
+    const direct = directMode.checked;
+    directWarning.hidden = !direct; apiKeyRow.hidden = !direct;
+    backendInput.disabled = direct; backendInput.required = !direct;
+  });
   document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
     await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).innerText);
     const label = button.textContent; button.textContent = 'Copied'; setTimeout(() => button.textContent = label, 1200);
   }));
   form.addEventListener('submit', async event => {
     event.preventDefault(); button.disabled = true;
-    const backend = backendInput.value.replace(/\/$/, ''); localStorage.setItem('leetecBackendUrl', backend);
-    const data = Object.fromEntries(new FormData(form)); data.amount = Number(data.amount);
+    const direct = directMode.checked;
+    const backend = backendInput.value.replace(/\/$/, '');
+    if (!direct) localStorage.setItem('leetecBackendUrl', backend);
+    const directKey = directKeyInput.value;
+    if (direct && !directKey) { show('Enter a temporary test API key first.'); button.disabled = false; return; }
+    const data = Object.fromEntries(new FormData(form)); data.amount = Number(data.amount); delete data.directMode;
+    const apiBase = direct ? 'https://leetec.online' : backend;
+    const createPath = direct ? '/api/v1/stkpush' : '/payments';
+    const statusPath = direct ? '/api/v1/transactions/status?requestId=' : '/payments/status?requestId=';
+    const headers = { 'content-type': 'application/json', ...(direct ? { authorization: `Bearer ${directKey}` } : {}) };
     show('Sending the STK Push request…');
     try {
-      const response = await fetch(backend + '/payments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      const response = await fetch(apiBase + createPath, { method: 'POST', headers, body: JSON.stringify(data) });
       const accepted = await response.json();
       if (!response.ok) throw new Error(accepted.message || accepted.error || 'The payment request failed');
       show({ message: 'Prompt accepted. Approve it on the phone, then wait for status.', requestId: accepted.requestId, provider: accepted.provider });
       for (let attempt = 1; attempt <= 12; attempt += 1) {
         await wait(5000);
-        const statusResponse = await fetch(backend + '/payments/status?requestId=' + encodeURIComponent(accepted.requestId));
+        const statusResponse = await fetch(apiBase + statusPath + encodeURIComponent(accepted.requestId), { headers: direct ? { authorization: `Bearer ${directKey}` } : {} });
         const status = await statusResponse.json();
         if (!statusResponse.ok) throw new Error(status.message || 'Status lookup failed');
         show({ message: `Status check ${attempt}/12`, requestId: accepted.requestId, provider: status });
         if (String(status.status || status.transactionStatus || '').toUpperCase() === 'SUCCESS') { show({ message: 'SUCCESS received. Reconcile in your backend before fulfilment.', requestId: accepted.requestId, provider: status }); break; }
       }
     } catch (error) { show({ error: error.message }); }
-    finally { button.disabled = false; }
+    finally { directKeyInput.value = ''; button.disabled = false; }
   });
 </script>
 </body>
