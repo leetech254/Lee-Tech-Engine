@@ -26,6 +26,8 @@ x-api-key: YOUR_API_KEY
 
 The examples use the Bearer form. Store the key in a server secret or environment variable. Do not expose it in browser JavaScript, mobile bundles, logs, error pages, or committed files.
 
+For a hosted platform or third-party website, use its private app, server-side extension, webhook handler, or serverless function. If the platform only provides frontend JavaScript, add a small backend function; never place a production LeeTec key in a theme, plugin, mobile bundle, or browser code.
+
 ## 3. Create an STK Push
 
 Call `POST /api/v1/stkpush` with JSON like this:

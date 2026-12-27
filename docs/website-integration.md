@@ -27,6 +27,26 @@ GET  https://ref.leetec.online/api/test/status?requestId=...
 
 The API forwards the temporary Bearer key to LeeTec and does not persist it. Same-origin requests on `ref.leetec.online` do not need cross-origin configuration. This test mode is for restricted testing only; use a server-side secret for production.
 
+## Choose the production integration for your platform
+
+Use the following rule for any hosted platform, CMS, mobile app, or website builder:
+
+1. **If the platform has a server-side extension, private app, backend route, or webhook handler:** call LeeTec from that trusted server-side component. Store `LEETEC_API_KEY` in the platform’s encrypted secrets, not in page settings or theme code.
+2. **If the platform supports serverless functions:** create one function for starting the payment and one for checking status, using the same request and response shapes shown below. Keep the key in the function’s secret configuration.
+3. **If the platform only supports browser JavaScript:** add a small backend/serverless function outside the platform. A frontend-only integration cannot safely use a production LeeTec key.
+
+The standard production flow is always:
+
+```text
+Customer browser or app
+  → your platform backend/serverless function
+  → LeeTec API
+  → status polling or verified webhook
+  → your order database
+```
+
+Your backend should validate the order amount and ownership, generate and persist a unique `requestId`, send the STK Push, and reconcile the final status before fulfilment. Do not trust an amount, reference, status, or receipt supplied only by the browser.
+
 ## 2. Add a payment button to the website
 
 ```html

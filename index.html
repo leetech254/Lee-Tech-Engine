@@ -44,6 +44,15 @@
   </section>
 
   <section class="card" style="margin-top:1rem">
+    <h2>Choose the right integration mode</h2>
+    <div class="grid">
+      <article><h3>Production website or app</h3><p>Use your own backend or serverless function. Keep <code>LEETEC_API_KEY</code> server-side, create the <code>requestId</code> on the server, and fulfil only after a verified <code>SUCCESS</code> status.</p></article>
+      <article><h3>Third-party platform</h3><p>Use the platform’s private app, server-side extension, webhook handler, or custom API function. If it supports only browser JavaScript, add a small serverless backend; never place a production key in a theme, plugin, or frontend bundle.</p></article>
+      <article><h3>Temporary testing</h3><p>Use the tester below with a restricted key. The key is forwarded for the test request only and is cleared after the request. Do not use this mode for customer payments.</p></article>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:1rem">
     <h2>Temporary STK Push tester</h2>
     <p class="muted">Paste a restricted test API key for this one-time browser test. It is never saved and is cleared after the request.</p>
     <label>Temporary LeeTec API key
