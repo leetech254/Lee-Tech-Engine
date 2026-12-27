@@ -68,13 +68,14 @@
   <section class="card" style="margin-top:1rem">
     <h2>Copy-ready integration code</h2>
     <p>Copy these snippets into your server and website. Keep the API key only in the server environment.</p>
+    <a class="button" href="https://github.com/leetech254/Lee-Tech-Engine/blob/main/docs/website-integration.md">Open the complete website guide</a>
     <h3>Server environment</h3>
     <button class="copy" data-copy="env-code">Copy</button>
     <pre id="env-code"><code>LEETEC_API_KEY=your_server_secret
 LEETEC_BASE_URL=https://leetec.online</code></pre>
     <h3>Browser request</h3>
     <button class="copy" data-copy="browser-code">Copy</button>
-    <pre id="browser-code"><code>const response = await fetch('https://your-api.example/payments', {
+    <pre id="browser-code"><code>const response = await fetch('/payments', {
   method: 'POST',
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({

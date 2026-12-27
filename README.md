@@ -19,6 +19,7 @@ Requests without an active payout method return `412 PAYOUT_METHOD_REQUIRED`. In
 ## What this repository contains
 
 - [`docs/integration-guide.md`](docs/integration-guide.md) — detailed API, security, status, error, and production guidance.
+- [`docs/website-integration.md`](docs/website-integration.md) — complete copy-ready frontend, Node.js, Python, and PHP website flow.
 - [`examples/node/leetec-client.mjs`](examples/node/leetec-client.mjs) — dependency-free Node.js client using built-in `fetch`.
 - [`examples/node/server.mjs`](examples/node/server.mjs) — backend routes for creating payments and checking status.
 - [`examples/node/stkpush.html`](examples/node/stkpush.html) — compact backend-served STK Push tester.
@@ -79,16 +80,16 @@ Make fulfilment idempotent. Repeated status checks, webhook deliveries, browser 
 
 ## Copy-ready website code
 
-The [public developer portal](https://leetech254.github.io/Lee-Tech-Engine/) has copy buttons for the environment, browser request, and server-side LeeTec request. The full clients are available here:
+The [public developer portal](https://leetech254.github.io/Lee-Tech-Engine/) has copy buttons for the environment, browser request, and server-side LeeTec request. The complete end-to-end implementation is in the [website integration guide](docs/website-integration.md). The reusable clients are available here:
 
 - [Node.js examples](examples/node)
 - [Python client](examples/python/leetec_client.py)
 - [PHP client](examples/php/LeeTecClient.php)
 
-A browser should call your backend, not LeeTec directly:
+A production website should call its same-origin backend route, not LeeTec directly:
 
 ```js
-const response = await fetch('https://your-api.example/payments', {
+const response = await fetch('/payments', {
   method: 'POST',
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({
