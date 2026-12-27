@@ -39,7 +39,7 @@ Call `POST /api/v1/stkpush` with JSON like this:
 }
 ```
 
-`phoneNumber`, `amount`, `accountReference`, and a unique `requestId` are required. Use a Kenyan phone number and a positive whole-KES amount. LeeTec routes the collection through the active payout method configured in the workspace; no Till ID is needed in the request.
+`phoneNumber`, `amount`, `accountReference`, and a unique `requestId` are required. The examples accept Kenyan numbers in `07XXXXXXXX`, `01XXXXXXXX` (including `0116XXXXXX`), `2547XXXXXXXX`, or `2541XXXXXXXX` format and normalize them to `254...`. Use a positive whole-KES amount. LeeTec routes the collection through the active payout method configured in the workspace; no Till ID is needed in the request.
 
 Generate or persist the request ID in your order database before calling LeeTec. Reuse the same request ID only when retrying the same payment. Do not create a new request ID for an uncertain retry unless your business rules intentionally create a second payment attempt.
 
@@ -66,7 +66,7 @@ cp .env.example .env
 node --env-file=.env examples/node/server.mjs
 ```
 
-Open the [public LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/), enable direct test mode, paste a restricted test API key, then enter a phone number you control in `254XXXXXXXXX` format, a whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone. The page calls LeeTec directly and polls the transaction status endpoint.
+Open the [public LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/), enable direct test mode, paste a restricted test API key, then enter a phone number you control in `07XXXXXXXX`, `01XXXXXXXX`, `2547XXXXXXXX`, or `2541XXXXXXXX` format, a whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone. The page calls LeeTec directly and polls the transaction status endpoint.
 
 The public page also has copy buttons for the environment, browser, and server-side request snippets. Add authentication, CSRF protection, order persistence, rate limiting, and server-side order reconciliation before exposing a similar payment page to real customers.
 

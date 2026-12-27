@@ -24,11 +24,11 @@
   <section class="card">
     <h1>LeeTec STK Push tester</h1>
     <p>Use this page with a phone you control. It sends the form to this example server; your LeeTec API key remains on the server.</p>
-    <p class="hint">Phone format: <code>2547XXXXXXXX</code>. Amount: a positive whole number of Kenyan shillings.</p>
+    <p class="hint">Phone format: <code>07XXXXXXXX</code>, <code>01XXXXXXXX</code> (including 0116), or canonical <code>2547XXXXXXXX</code>/<code>2541XXXXXXXX</code>. Amount: a positive whole number of Kenyan shillings.</p>
     <p class="warning"><strong>Payment rule:</strong> an accepted prompt is not a confirmed payment. Fulfil an order only after the status becomes <code>SUCCESS</code> and your backend reconciles the transaction.</p>
     <form id="payment-form">
       <label>Customer phone number
-        <input name="phoneNumber" inputmode="numeric" pattern="254[0-9]{9}" placeholder="254712345678" required>
+        <input name="phoneNumber" inputmode="tel" pattern="(?:0[17][0-9]{8}|254[17][0-9]{8})" placeholder="07XXXXXXXX or 0116XXXXXX" required>
       </label>
       <label>Amount (KES)
         <input name="amount" type="number" min="1" step="1" value="100" required>

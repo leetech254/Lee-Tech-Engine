@@ -22,7 +22,7 @@ Never put `LEETEC_API_KEY` in frontend JavaScript.
 <form id="payment-form">
   <label>
     M-Pesa phone number
-    <input name="phoneNumber" placeholder="254712345678" pattern="254[0-9]{9}" required>
+    <input name="phoneNumber" placeholder="07XXXXXXXX, 0116XXXXXX, or 2547XXXXXXXX" pattern="(?:0[17][0-9]{8}|254[17][0-9]{8})" required>
   </label>
   <label>
     Amount in KES
@@ -41,6 +41,8 @@ Never put `LEETEC_API_KEY` in frontend JavaScript.
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(form));
+    const digits = data.phoneNumber.replace(/\D/g, '');
+    data.phoneNumber = /^0[17]/.test(digits) ? '254' + digits.slice(1) : digits;
     data.amount = Number(data.amount);
     result.textContent = 'Sending STK Push…';
     const response = await fetch('/payments', {

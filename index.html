@@ -52,7 +52,7 @@
     <p class="warning"><strong>Test-only mode:</strong> this page calls <code>https://leetec.online</code> directly. Use the server integration for production.</p>
     <form id="payment-form">
       <label>Customer phone number
-        <input name="phoneNumber" inputmode="numeric" pattern="254[0-9]{9}" placeholder="254712345678" required>
+        <input name="phoneNumber" inputmode="tel" pattern="(?:0[17][0-9]{8}|254[17][0-9]{8})" placeholder="07XXXXXXXX, 0116XXXXXX, or 2547XXXXXXXX" required>
       </label>
       <label>Amount (KES)
         <input name="amount" type="number" min="1" step="1" value="100" required>
@@ -120,6 +120,10 @@ const payment = await response.json();</code></pre>
     const directKey = directKeyInput.value;
     if (!directKey) { show('Enter a restricted test API key first.'); button.disabled = false; return; }
     const data = Object.fromEntries(new FormData(form)); data.amount = Number(data.amount);
+    const digits = String(data.phoneNumber).replace(/\D/g, '');
+    if (/^0[17]\d{8}$/.test(digits)) data.phoneNumber = '254' + digits.slice(1);
+    else if (/^254[17]\d{8}$/.test(digits)) data.phoneNumber = digits;
+    else { show('Use a Kenyan number like 0723617436, 0116123456, or 254116123456.'); directKeyInput.value = ''; button.disabled = false; return; }
     show('Sending the STK Push request…');
     try {
       const headers = { 'content-type': 'application/json', authorization: `Bearer ${directKey}` };

@@ -1,5 +1,12 @@
 const DEFAULT_BASE_URL = 'https://leetec.online';
 
+export function normalizePhoneNumber(value) {
+  const digits = String(value ?? '').replace(/\D/g, '');
+  if (/^0[17]\d{8}$/.test(digits)) return `254${digits.slice(1)}`;
+  if (/^254[17]\d{8}$/.test(digits)) return digits;
+  throw new Error('phoneNumber must be 07XXXXXXXX, 01XXXXXXXX, 2547XXXXXXXX, or 2541XXXXXXXX');
+}
+
 export class LeeTecApiError extends Error {
   constructor(message, { status, code, body } = {}) {
     super(message);
@@ -41,7 +48,7 @@ export class LeeTecClient {
   }
 
   createStkPush({ phoneNumber, amount, accountReference, requestId }) {
-    if (!/^254\d{9}$/.test(String(phoneNumber))) throw new Error('phoneNumber must be a Kenyan number in 254XXXXXXXXX format');
+    phoneNumber = normalizePhoneNumber(phoneNumber);
     if (!Number.isInteger(amount) || amount <= 0) throw new Error('amount must be a positive whole-KES integer');
     if (!accountReference) throw new Error('accountReference is required');
     if (!requestId) throw new Error('requestId is required');

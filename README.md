@@ -58,7 +58,7 @@ node --env-file=.env examples/node/server.mjs
 
 Open the [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/). Enable the direct test mode, paste a restricted test API key, enter a Kenyan phone number you control, a positive whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone.
 
-The public tester calls LeeTec directly at `https://leetec.online`. It does not ask for a backend URL. The key is held only in page memory, is not saved, and is cleared after the request.
+The public tester calls LeeTec directly at `https://leetec.online`. It accepts `07XXXXXXXX`, `01XXXXXXXX` (including `0116XXXXXX`), `2547XXXXXXXX`, or `2541XXXXXXXX` and converts the number to LeeTec’s `254...` format automatically. It does not ask for a backend URL. The key is held only in page memory, is not saved, and is cleared after the request.
 
 Use the server-side backend mode for production. Never paste a production key into a public website.
 

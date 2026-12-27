@@ -10,6 +10,15 @@ import urllib.parse
 import urllib.request
 
 
+def normalize_phone_number(value):
+    digits = "".join(ch for ch in str(value) if ch.isdigit())
+    if len(digits) == 10 and digits.startswith(("07", "01")):
+        return "254" + digits[1:]
+    if len(digits) == 12 and digits.startswith(("2547", "2541")):
+        return digits
+    raise ValueError("phone_number must be 07XXXXXXXX, 01XXXXXXXX, 2547XXXXXXXX, or 2541XXXXXXXX")
+
+
 class LeeTecApiError(RuntimeError):
     def __init__(self, status, body):
         self.status = status
@@ -42,8 +51,7 @@ class LeeTecClient:
     def create_stk_push(self, phone_number, amount, account_reference, request_id):
         if not isinstance(amount, int) or amount <= 0:
             raise ValueError("amount must be a positive whole-KES integer")
-        if not str(phone_number).isdigit() or not str(phone_number).startswith("254"):
-            raise ValueError("phone_number must use 254XXXXXXXXX format")
+        phone_number = normalize_phone_number(phone_number)
         payload = {"phoneNumber": phone_number, "amount": amount, "accountReference": account_reference, "requestId": request_id}
         return self._request("/api/v1/stkpush", "POST", payload)
 
