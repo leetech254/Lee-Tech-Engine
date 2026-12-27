@@ -1,96 +1,181 @@
 # LeeTec Engine API integration
 
-Production-oriented examples for integrating LeeTec Engine M-Pesa STK Push payments into a website backend.
+Use LeeTec Engine to start M-Pesa STK Push payments from a website backend and confirm the final transaction status before delivering an order, credit, or digital access.
 
-LeeTec Engine is an independent payment integration platform. It connects a backend to the supported M-Pesa payment flow using the merchant configuration in the LeeTec workspace.
+LeeTec Engine is an independent payment integration platform. Your backend connects to the LeeTec REST API, while collections route through the active payout method configured in the LeeTec workspace.
 
-## What is included
+## Start here
 
-- `docs/integration-guide.md` — the complete integration guide and production checklist.
-- `examples/node/leetec-client.mjs` — a dependency-free Node.js client using built-in `fetch`.
-- `examples/node/server.mjs` — a small HTTP server showing the recommended order flow.
-- `examples/node/stkpush.html` — a browser form for sending a test STK Push through the server.
-- `examples/node/leetec-client.test.mjs` — mock-based tests that never call the live payment API.
-- `examples/python/leetec_client.py` — Python standard-library client.
-- `examples/php/LeeTecClient.php` — PHP cURL client.
-- `site/index.html` — the GitHub Pages developer portal and configurable browser tester.
-- `.github/workflows/pages.yml` — automatic GitHub Pages deployment from `main`.
-- `.env.example` — server configuration template with no credentials.
+1. [Create a LeeTec workspace](https://leetec.online/login?mode=register).
+2. Verify the account and activate a Till, PayBill, or Bank under **Workspace → Payout methods**.
+3. Create an API key in the workspace API-key area.
+4. Deploy the backend example or copy its routes into your website backend.
+5. Set the server environment variables shown below.
+6. Open the [public LeeTec STK Push tester](https://leetech254.github.io/Lee-Tech-Engine/) or build the form into your own website.
+7. Send a prompt to a phone you control and confirm the final status before fulfilment.
 
-## End-to-end browser test
+Requests without an active payout method return `412 PAYOUT_METHOD_REQUIRED`. Insufficient LeeTec wallet balance returns `402 INSUFFICIENT_WALLET_FUNDS`.
 
-### 1. Create a LeeTec workspace
+## What this repository contains
 
-Open the official [LeeTec account creation page](https://leetec.online/login?mode=register). Create and verify your account, then open the workspace dashboard.
+- [`docs/integration-guide.md`](docs/integration-guide.md) — detailed API, security, status, error, and production guidance.
+- [`examples/node/leetec-client.mjs`](examples/node/leetec-client.mjs) — dependency-free Node.js client using built-in `fetch`.
+- [`examples/node/server.mjs`](examples/node/server.mjs) — backend routes for creating payments and checking status.
+- [`examples/node/stkpush.html`](examples/node/stkpush.html) — compact backend-served STK Push tester.
+- [`examples/node/leetec-client.test.mjs`](examples/node/leetec-client.test.mjs) — mock tests that never call the live payment API.
+- [`examples/python/leetec_client.py`](examples/python/leetec_client.py) — Python standard-library client.
+- [`examples/php/LeeTecClient.php`](examples/php/LeeTecClient.php) — PHP cURL client.
+- [`site/index.html`](site/index.html) — GitHub Pages developer portal with copy buttons.
+- [`.github/workflows/pages.yml`](.github/workflows/pages.yml) — GitHub Pages deployment workflow.
+- [`.env.example`](.env.example) — complete server environment template with no credentials.
 
-### 2. Configure where collections should go
+## Server environment
 
-In the workspace, open **Payout methods** and add and activate the Till, PayBill, or Bank that should receive collections. Requests without an active destination return `412 PAYOUT_METHOD_REQUIRED`.
-
-Keep sufficient LeeTec wallet balance for applicable platform fees. Insufficient balance returns `402 INSUFFICIENT_WALLET_FUNDS`.
-
-### 3. Create an API key
-
-Create an API key from the workspace API-key area. Copy it once into your server environment. Never paste it into `stkpush.html`, browser code, a mobile app, or a public repository.
-
-### 4. Deploy the backend
-
-Deploy `examples/node/server.mjs` to a public Node.js server or your existing website backend. Copy the environment template and set the server secrets:
+Copy the template on the backend host and replace the API-key placeholder:
 
 ```bash
 cp .env.example .env
-# Edit .env and replace LEETEC_API_KEY with your LeeTec workspace key.
+```
+
+Use these values on the server:
+
+```dotenv
+LEETEC_API_KEY=your_server_secret
+LEETEC_BASE_URL=https://leetec.online
+ALLOWED_ORIGIN=https://your-website.example
+PORT=3000
+```
+
+`LEETEC_BASE_URL` is the LeeTec provider base URL. `ALLOWED_ORIGIN` must be the exact public origin of the website that calls your backend, such as `https://leetech254.github.io`. Do not put `LEETEC_API_KEY` in GitHub Pages, browser JavaScript, mobile app code, or a public repository.
+
+For Node.js, load the environment file and start the backend with:
+
+```bash
 node --env-file=.env examples/node/server.mjs
 ```
 
-### 5. Open the public STK Push tester
+## Public STK Push tester
 
-Open the [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/). Enter your public backend URL, a Kenyan phone number you control, a positive whole-KES amount, and an order reference. Select **Send STK Push**, then approve the prompt on the phone.
+Open the [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/). Enter the public HTTPS URL of your deployed backend, then enter a Kenyan phone number you control, a positive whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone.
 
-The page calls your backend. It never calls LeeTec directly and never receives the API key. It polls the backend status route for up to one minute and displays the provider response.
+The page sends the request to your backend at `POST /payments`. It never calls LeeTec directly and never receives the LeeTec API key. After the prompt is accepted, the page checks your backend at `GET /payments/status?requestId=...` for up to one minute and displays the provider response.
 
-### 6. Confirm the payment correctly
+The first response means only that LeeTec accepted the prompt for processing. It does not prove that the customer paid. A customer may cancel, time out, or fail to approve the prompt.
 
-The first response only means that the prompt was accepted. It is not confirmation of payment. Fulfil an order only when the final transaction status is `SUCCESS`. Reconcile the amount, phone number, account reference, and receipt in your backend before fulfilment.
+## Confirm payment before fulfilment
 
-### 7. Copy the integration code
+Persist the `requestId` with the order. Check the status until the transaction reaches its final state. Fulfil the order only when the final status is exactly `SUCCESS`.
 
-The [public developer portal](https://leetech254.github.io/Lee-Tech-Engine/) includes copy buttons for the server environment, browser request, and server-side LeeTec request. The repository also contains complete [Node.js, Python, and PHP examples](https://github.com/leetech254/Lee-Tech-Engine/tree/main/examples).
+Before fulfilment, your backend must reconcile all of the following against the order in your database:
 
-### 8. Run automated tests
+- amount
+- customer phone number
+- account reference
+- provider receipt or transaction identifier
+- request ID and order ID
 
-The tests mock the network and never send a live payment:
+Make fulfilment idempotent. Repeated status checks, webhook deliveries, browser refreshes, and backend retries must not create duplicate fulfilment.
+
+## Copy-ready website code
+
+The [public developer portal](https://leetech254.github.io/Lee-Tech-Engine/) has copy buttons for the environment, browser request, and server-side LeeTec request. The full clients are available here:
+
+- [Node.js examples](examples/node)
+- [Python client](examples/python/leetec_client.py)
+- [PHP client](examples/php/LeeTecClient.php)
+
+A browser should call your backend, not LeeTec directly:
+
+```js
+const response = await fetch('https://your-api.example/payments', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({
+    phoneNumber: '254712345678',
+    amount: 100,
+    accountReference: 'ORDER-1001'
+  })
+});
+
+const accepted = await response.json();
+```
+
+Your backend adds the LeeTec authentication header and sends the provider request:
+
+```js
+const response = await fetch(`${process.env.LEETEC_BASE_URL}/api/v1/stkpush`, {
+  method: 'POST',
+  headers: {
+    authorization: `Bearer ${process.env.LEETEC_API_KEY}`,
+    'content-type': 'application/json'
+  },
+  body: JSON.stringify({ phoneNumber, amount, accountReference, requestId })
+});
+```
+
+## Direct LeeTec API endpoints
+
+The base URL is `https://leetec.online`.
+
+### Create an STK Push
+
+```http
+POST /api/v1/stkpush
+Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json
+```
+
+```json
+{
+  "phoneNumber": "254712345678",
+  "amount": 100,
+  "accountReference": "ORDER-1001",
+  "requestId": "order-1001-attempt-1"
+}
+```
+
+`phoneNumber`, `amount`, `accountReference`, and a unique `requestId` are required. LeeTec uses the active payout method configured in the workspace; no Till ID is required in the request.
+
+### Check transaction status
+
+```http
+GET /api/v1/transactions/status?requestId=YOUR_REQUEST_ID
+Authorization: Bearer YOUR_API_KEY
+```
+
+You can also review transaction history with `GET /api/v1/transactions`.
+
+## Webhooks and polling
+
+Merchant webhooks are optional. LeeTec records provider callbacks without requiring you to operate a merchant webhook endpoint. If signed webhooks are enabled for your workspace, verify each signature, persist the event before returning success, and handle duplicate deliveries safely.
+
+If you use polling, use bounded backoff and stop after your business-defined timeout. A timeout is not payment success.
+
+## Automated tests
+
+The Node.js tests mock the network and never send a live payment:
 
 ```bash
 node --test examples/node/leetec-client.test.mjs
 ```
 
-## GitHub Pages website
+The repository also passes Node.js syntax checks and Python compilation checks. Use a phone you control for any live STK Push test and follow your LeeTec workspace payment and fee requirements.
 
-The static developer portal is deployed at [https://leetech254.github.io/Lee-Tech-Engine/](https://leetech254.github.io/Lee-Tech-Engine/) by the GitHub Actions workflow. GitHub Pages cannot safely store a LeeTec API key, so the page asks for the public URL of your backend.
+## Security checklist
 
-Deploy `examples/node/server.mjs` to a server that supports Node.js, or copy the route into your existing backend. Set these server-side environment variables:
+- Keep the LeeTec API key on the backend.
+- Use HTTPS for the website and backend.
+- Set `ALLOWED_ORIGIN` to the exact website origin.
+- Add authentication, CSRF protection, and rate limiting before exposing payment routes to customers.
+- Validate amount, phone number, account reference, and order ownership on the server.
+- Persist and reuse a request ID when retrying the same payment.
+- Do not fulfil on an accepted prompt; require final `SUCCESS` and reconciliation.
+- Do not log API keys or return raw provider diagnostics to the browser.
 
-```dotenv
-LEETEC_API_KEY=your_server_secret
-LEETEC_BASE_URL=https://leetec.online
-ALLOWED_ORIGIN=https://leetech254.github.io
-```
+## Official links
 
-Open the Pages site, enter that backend URL, and use the STK Push form. The static site sends requests to your backend, while the backend adds the LeeTec authentication header. Do not set `LEETEC_API_KEY` in GitHub Pages, frontend JavaScript, or a browser-visible `.env` file.
-
-For a production website, copy the same backend pattern into your application server and keep order creation, request IDs, status reconciliation, fulfilment, authentication, CSRF protection, and rate limiting on the server.
-
-## Payment state rule
-
-Persist the returned `requestId` with your order. Check `GET /api/v1/transactions/status?requestId=...` and fulfil the order only when the final transaction status is `SUCCESS`. Reconcile the amount, phone number, account reference, and receipt before fulfilment.
-
-## Security rule
-
-Never put the LeeTec API key in browser JavaScript, a mobile app bundle, a public repository, or a client-visible response. The browser should call your backend, and your backend should call LeeTec.
-
-## Official documentation
-
+- [LeeTec account creation](https://leetec.online/login?mode=register)
 - [LeeTec developer documentation](https://leetec.online/docs)
 - [LeeTec API reference](https://leetec.online/api-reference)
-- [Create a LeeTec workspace](https://leetec.online/login?mode=register)
+- [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/)
+- [Lee-Tech-Engine repository](https://github.com/leetech254/Lee-Tech-Engine)
