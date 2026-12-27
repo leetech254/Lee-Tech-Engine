@@ -56,11 +56,11 @@ node --env-file=.env examples/node/server.mjs
 
 ## Public STK Push tester
 
-Open the [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/). Enter the public HTTPS URL of your deployed backend, then enter a Kenyan phone number you control, a positive whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone.
+Open the [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/). Enable the direct test mode, paste a restricted test API key, enter a Kenyan phone number you control, a positive whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone.
 
-The page sends the request to your backend at `POST /payments`. It never calls LeeTec directly and never receives the LeeTec API key. After the prompt is accepted, the page checks your backend at `GET /payments/status?requestId=...` for up to one minute and displays the provider response.
+The public tester calls LeeTec directly at `https://leetec.online`. It does not ask for a backend URL. The key is held only in page memory, is not saved, and is cleared after the request. Direct browser calls work only when LeeTec allows the Pages origin with CORS.
 
-For a one-time test only, enable **Direct one-time LeeTec test** on the page and paste a restricted test key. The key is held in page memory, is not written to `localStorage`, is never sent to this repository, and is cleared from the input after the request. Direct mode calls LeeTec from the browser and works only if LeeTec allows the Pages origin with CORS. Use backend mode for production and never paste a production key into a public website.
+Use the server-side backend mode for production. Never paste a production key into a public website.
 
 The first response means only that LeeTec accepted the prompt for processing. It does not prove that the customer paid. A customer may cancel, time out, or fail to approve the prompt.
 

@@ -66,7 +66,7 @@ cp .env.example .env
 node --env-file=.env examples/node/server.mjs
 ```
 
-Open the [public LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/), enter your public backend URL, then enter a phone number you control in `254XXXXXXXXX` format, a whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone. The page calls `POST /payments` on your backend and then polls `GET /payments/status`.
+Open the [public LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/), enable direct test mode, paste a restricted test API key, then enter a phone number you control in `254XXXXXXXXX` format, a whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone. The page calls LeeTec directly and polls the transaction status endpoint.
 
 The public page also has copy buttons for the environment, browser, and server-side request snippets. Add authentication, CSRF protection, order persistence, rate limiting, and server-side order reconciliation before exposing a similar payment page to real customers.
 
@@ -74,7 +74,7 @@ The page also provides **Direct one-time LeeTec test** for a restricted test key
 
 ## 5. Use the GitHub Pages developer portal
 
-The repository publishes a static developer portal at [https://leetech254.github.io/Lee-Tech-Engine/](https://leetech254.github.io/Lee-Tech-Engine/). GitHub Pages can host the form and documentation, but it cannot safely store a LeeTec API key or run the server-side payment proxy.
+The repository publishes a static developer portal at [https://leetech254.github.io/Lee-Tech-Engine/](https://leetech254.github.io/Lee-Tech-Engine/). The direct test mode does not ask for a backend URL. It uses a restricted key in page memory and clears it after the request. LeeTec must allow the Pages origin with CORS.
 
 Deploy `examples/node/server.mjs` to a Node.js host and configure its server environment:
 
@@ -84,7 +84,7 @@ LEETEC_BASE_URL=https://leetec.online
 ALLOWED_ORIGIN=https://leetech254.github.io
 ```
 
-Open the Pages site and enter the public HTTPS URL of that backend in the **Backend URL** field. The site calls `/payments` and `/payments/status` on your backend. The backend calls LeeTec with the API key and uses `LEETEC_BASE_URL` for the provider connection.
+Use the server-side backend for production websites. The backend calls LeeTec with the API key and uses `LEETEC_BASE_URL` for the provider connection. The direct Pages mode is for temporary testing only.
 
 The `ALLOWED_ORIGIN` value must be the exact frontend origin. Do not use `*` for a payment backend. Use HTTPS for the deployed backend, add authentication and rate limiting, and keep API keys out of GitHub Pages, frontend source, and browser storage.
 
