@@ -11,7 +11,7 @@ LeeTec Engine is an independent payment integration platform. Your backend conne
 3. Create an API key in the workspace API-key area.
 4. Deploy the backend example or copy its routes into your website backend.
 5. Set the server environment variables shown below.
-6. Open the [public LeeTec STK Push tester](https://leetech254.github.io/Lee-Tech-Engine/) or build the form into your own website.
+6. Open the [LeeTec developer portal and tester](https://ref.leetec.online/) or build the form into your own website.
 7. Send a prompt to a phone you control and confirm the final status before fulfilment.
 
 Requests without an active payout method return `412 PAYOUT_METHOD_REQUIRED`. Insufficient LeeTec wallet balance returns `402 INSUFFICIENT_WALLET_FUNDS`.
@@ -26,9 +26,7 @@ Requests without an active payout method return `412 PAYOUT_METHOD_REQUIRED`. In
 - [`examples/node/leetec-client.test.mjs`](examples/node/leetec-client.test.mjs) — mock tests that never call the live payment API.
 - [`examples/python/leetec_client.py`](examples/python/leetec_client.py) — Python standard-library client.
 - [`examples/php/LeeTecClient.php`](examples/php/LeeTecClient.php) — PHP cURL client.
-- [`site/index.html`](site/index.html) — GitHub Pages developer portal with copy buttons.
 - [`vercel.json`](vercel.json) — Vercel no-store response-header configuration.
-- [`.github/workflows/pages.yml`](.github/workflows/pages.yml) — GitHub Pages deployment workflow.
 - [`.env.example`](.env.example) — complete server environment template with no credentials.
 
 ## Server environment
@@ -47,7 +45,7 @@ LEETEC_BASE_URL=https://leetec.online
 PORT=3000
 ```
 
-`LEETEC_BASE_URL` is the LeeTec provider base URL. Do not put `LEETEC_API_KEY` in GitHub Pages, browser JavaScript, mobile app code, or a public repository.
+`LEETEC_BASE_URL` is the LeeTec provider base URL. Do not put `LEETEC_API_KEY` in frontend JavaScript, mobile app code, or a public repository.
 
 For Node.js, load the environment file and start the backend with:
 
@@ -57,20 +55,20 @@ node --env-file=.env examples/node/server.mjs
 
 ## Public STK Push tester
 
-Open the [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/). Enable the direct test mode, paste a restricted test API key, enter a Kenyan phone number you control, a positive whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone.
+Open the [LeeTec developer portal and tester](https://ref.leetec.online/). Paste a restricted test API key, enter a Kenyan phone number you control, a positive whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone.
 
-The public tester sends the request through the stateless Vercel proxy at `https://ref.leetec.online`. It accepts `07XXXXXXXX`, `01XXXXXXXX` (including `0116XXXXXX`), `2547XXXXXXXX`, or `2541XXXXXXXX` and converts the number to LeeTec’s `254...` format automatically. The temporary key is sent only for the request, is not configured as a Vercel secret, and is cleared from the page after the request.
+The portal is served directly by Vercel at `https://ref.leetec.online`. The tester accepts `07XXXXXXXX`, `01XXXXXXXX` (including `0116XXXXXX`), `2547XXXXXXXX`, or `2541XXXXXXXX` and converts the number to LeeTec’s `254...` format automatically. The temporary key is sent only for the request and cleared from the page after the request.
 
-### Deploy the temporary test proxy
+### Vercel test mode
 
-Import this repository into Vercel with the default project settings: no build command, no output directory, and the repository root as the project root. Vercel automatically detects the Node.js serverless functions under `api/`, and the included `vercel.json` disables caching for proxy responses. Deploy it without a `LEETEC_API_KEY` environment variable, and attach the custom domain `ref.leetec.online`. The proxy endpoints are:
+Deploy the repository to Vercel with no `LEETEC_API_KEY` environment variable. Vercel automatically serves the root developer portal and the Node.js serverless endpoints:
 
 ```text
 POST https://ref.leetec.online/api/test/stkpush
 GET  https://ref.leetec.online/api/test/status?requestId=...
 ```
 
-The proxy forwards the temporary `Authorization: Bearer ...` header to LeeTec and does not save the key. Restrict the proxy CORS policy to `https://leetech254.github.io`. Use the normal server integration, not this temporary proxy, for production payments.
+The serverless API forwards the temporary `Authorization: Bearer ...` header to LeeTec and does not save the key. The tester uses same-origin requests on `ref.leetec.online`. Use the normal server integration, not this temporary test mode, for production payments.
 
 Use the server-side backend mode for production. Never paste a production key into a public website.
 
@@ -92,7 +90,7 @@ Make fulfilment idempotent. Repeated status checks, webhook deliveries, browser 
 
 ## Copy-ready website code
 
-The [public developer portal](https://leetech254.github.io/Lee-Tech-Engine/) has copy buttons for the environment, browser request, and server-side LeeTec request. The complete end-to-end implementation is in the [website integration guide](docs/website-integration.md). The reusable clients are available here:
+The [developer portal](https://ref.leetec.online/) has copy buttons for the environment, browser request, and server-side LeeTec request. The complete end-to-end implementation is in the [website integration guide](docs/website-integration.md). The reusable clients are available here:
 
 - [Node.js examples](examples/node)
 - [Python client](examples/python/leetec_client.py)
@@ -190,5 +188,5 @@ The repository also passes Node.js syntax checks and Python compilation checks. 
 - [LeeTec account creation](https://leetec.online/login?mode=register)
 - [LeeTec developer documentation](https://leetec.online/docs)
 - [LeeTec API reference](https://leetec.online/api-reference)
-- [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/)
+- [LeeTec developer portal and tester](https://ref.leetec.online/)
 - [Lee-Tech-Engine repository](https://github.com/leetech254/Lee-Tech-Engine)

@@ -14,18 +14,18 @@ LEETEC_BASE_URL=https://leetec.online
 PORT=3000
 ```
 
-Never put a production `LEETEC_API_KEY` in frontend JavaScript. The repository also includes a temporary stateless Vercel proxy under `api/test/`; it receives a restricted test key only in the request and does not require a LeeTec key environment variable.
+Never put a production `LEETEC_API_KEY` in frontend JavaScript. The Vercel deployment also includes a temporary stateless test API under `api/test/`; it receives a restricted test key only in the request and does not require a LeeTec key environment variable.
 
-### Temporary GitHub Pages tester proxy
+### Vercel developer portal and temporary tester
 
-Import this repository into Vercel and attach `ref.leetec.online` as its custom domain. Do **not** configure `LEETEC_API_KEY` in Vercel for this test proxy. The GitHub Pages tester calls:
+Deploy this repository to Vercel and attach `ref.leetec.online` as its custom domain. The root of `https://ref.leetec.online/` serves the developer portal and tester. Do **not** configure `LEETEC_API_KEY` in Vercel for this temporary test mode. The portal calls these same-origin routes:
 
 ```text
 POST https://ref.leetec.online/api/test/stkpush
 GET  https://ref.leetec.online/api/test/status?requestId=...
 ```
 
-The proxy forwards the temporary Bearer key to LeeTec and does not persist it. Its CORS allow-list is restricted to `https://leetech254.github.io`. This proxy is for restricted testing only; use a server-side secret for production.
+The API forwards the temporary Bearer key to LeeTec and does not persist it. Same-origin requests on `ref.leetec.online` do not need cross-origin configuration. This test mode is for restricted testing only; use a server-side secret for production.
 
 ## 2. Add a payment button to the website
 
@@ -202,7 +202,7 @@ Use the exact response fields returned by LeeTec for your workspace when impleme
 
 ## 9. Test safely
 
-Use the public [LeeTec STK Push tester](https://leetech254.github.io/Lee-Tech-Engine/) with a restricted test key. The key is held in memory and cleared after the request. The repository’s automated tests mock the network:
+Use the [LeeTec developer portal and tester](https://ref.leetec.online/) with a restricted test key. The key is held in memory and cleared after the request. The repository’s automated tests mock the network:
 
 ```bash
 node --test examples/node/leetec-client.test.mjs

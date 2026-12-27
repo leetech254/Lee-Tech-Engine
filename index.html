@@ -127,13 +127,13 @@ const payment = await response.json();</code></pre>
     show('Sending the STK Push request…');
     try {
       const headers = { 'content-type': 'application/json', authorization: `Bearer ${directKey}` };
-      const response = await fetch('https://ref.leetec.online/api/test/stkpush', { method: 'POST', headers, body: JSON.stringify(data) });
+      const response = await fetch('/api/test/stkpush', { method: 'POST', headers, body: JSON.stringify(data) });
       const accepted = await response.json();
       if (!response.ok) throw new Error(accepted.message || accepted.error || 'The payment request failed');
       show({ message: 'Prompt accepted. Approve it on the phone, then wait for status.', requestId: accepted.requestId, provider: accepted });
       for (let attempt = 1; attempt <= 12; attempt += 1) {
         await wait(5000);
-        const statusResponse = await fetch('https://ref.leetec.online/api/test/status?requestId=' + encodeURIComponent(accepted.requestId), { headers: { authorization: `Bearer ${directKey}` } });
+        const statusResponse = await fetch('/api/test/status?requestId=' + encodeURIComponent(accepted.requestId), { headers: { authorization: `Bearer ${directKey}` } });
         const status = await statusResponse.json();
         if (!statusResponse.ok) throw new Error(status.message || 'Status lookup failed');
         show({ message: `Status check ${attempt}/12`, requestId: accepted.requestId, provider: status });
@@ -141,7 +141,7 @@ const payment = await response.json();</code></pre>
       }
     } catch (error) {
       const message = error instanceof TypeError && error.message === 'Failed to fetch'
-        ? 'The temporary test proxy at ref.leetec.online is unavailable or not configured yet. Confirm that its Vercel deployment and custom domain are active.'
+        ? 'The Vercel test API is unavailable. Confirm that ref.leetec.online is connected to the Vercel project and that the deployment is ready.'
         : error.message;
       show({ error: message });
     }

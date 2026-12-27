@@ -66,17 +66,17 @@ cp .env.example .env
 node --env-file=.env examples/node/server.mjs
 ```
 
-Open the [public LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/), enable direct test mode, paste a restricted test API key, then enter a phone number you control in `07XXXXXXXX`, `01XXXXXXXX`, `2547XXXXXXXX`, or `2541XXXXXXXX` format, a whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone. The page calls LeeTec directly and polls the transaction status endpoint.
+Open the [LeeTec developer portal and tester](https://ref.leetec.online/), paste a restricted test API key, then enter a phone number you control in `07XXXXXXXX`, `01XXXXXXXX`, `2547XXXXXXXX`, or `2541XXXXXXXX` format, a whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone. The portal calls its same-origin Vercel test API, which forwards the request to LeeTec and polls the transaction status endpoint.
 
 The public page also has copy buttons for the environment, browser, and server-side request snippets. Add authentication, CSRF protection, order persistence, rate limiting, and server-side order reconciliation before exposing a similar payment page to real customers.
 
-The page also provides **Direct one-time LeeTec test** for a restricted test key. The key is held only in page memory, is not persisted in `localStorage`, and is cleared from the input after the request. It is for temporary testing only; use the server-side backend mode for production and never use a production key in a public browser page.
+The portal provides a **stateless one-time LeeTec test** for a restricted test key. The key is held only in page memory, is not persisted in `localStorage`, and is cleared from the input after the request. It is for temporary testing only; use the server-side backend mode for production and never use a production key in a public browser page.
 
-If the direct test displays `Failed to fetch`, LeeTec has not allowed the GitHub Pages origin with CORS. Browser JavaScript cannot bypass this restriction. Use the included server integration, or ask LeeTec to allow `https://leetech254.github.io` on the STK Push and status endpoints.
+If the test displays an unavailable-server error, confirm that the Vercel deployment and `ref.leetec.online` custom domain are active.
 
-## 5. Use the GitHub Pages developer portal
+## 5. Use the Vercel developer portal
 
-The repository publishes a static developer portal at [https://leetech254.github.io/Lee-Tech-Engine/](https://leetech254.github.io/Lee-Tech-Engine/). The direct test mode does not ask for a backend URL. It uses a restricted key in page memory and clears it after the request.
+The repository serves the developer portal and temporary test API from [https://ref.leetec.online/](https://ref.leetec.online/). The test mode does not ask for a backend URL. It uses a restricted key in page memory and clears it after the request.
 
 Deploy `examples/node/server.mjs` to a Node.js host and configure its server environment:
 
@@ -85,9 +85,9 @@ LEETEC_API_KEY=your_server_secret
 LEETEC_BASE_URL=https://leetec.online
 ```
 
-Use the server-side backend for production websites. The backend calls LeeTec with the API key and uses `LEETEC_BASE_URL` for the provider connection. The direct Pages mode is for temporary testing only.
+Use the server-side backend for production websites. The backend calls LeeTec with the API key and uses `LEETEC_BASE_URL` for the provider connection. The stateless Vercel test mode is for temporary testing only.
 
-Use HTTPS for the deployed backend, add authentication and rate limiting, and keep API keys out of GitHub Pages, frontend source, and browser storage.
+Use HTTPS for the deployed backend, add authentication and rate limiting, and keep API keys out of frontend source and browser storage.
 
 ## 6. Check status before fulfilment
 
@@ -164,4 +164,4 @@ node --test examples/node/leetec-client.test.mjs
 - [LeeTec docs](https://leetec.online/docs)
 - [LeeTec API reference](https://leetec.online/api-reference)
 - [Create a LeeTec workspace](https://leetec.online/login?mode=register)
-- [LeeTec GitHub Pages developer portal](https://leetech254.github.io/Lee-Tech-Engine/)
+- [LeeTec Vercel developer portal](https://ref.leetec.online/)
