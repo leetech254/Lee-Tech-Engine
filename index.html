@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeeTec Engine API starter</title>
+  <meta name="description" content="LeeTec Engine M-Pesa STK Push developer starter and safe browser tester.">
+  <style>
+    :root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #17211b; background: #f2f6f1; }
+    * { box-sizing: border-box; } body { margin: 0; }
+    header { padding: 4rem max(1rem, calc((100% - 980px) / 2)); color: #f5fff5; background: #123c25; }
+    main { max-width: 980px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
+    .card { background: white; border: 1px solid #d5e1d5; border-radius: 14px; padding: 1.25rem; box-shadow: 0 8px 28px #132b1712; }
+    h1 { max-width: 720px; margin: 0 0 .75rem; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.05; }
+    h2 { margin-top: 0; } label { display: block; margin-top: .9rem; font-weight: 650; }
+    input { width: 100%; margin-top: .35rem; padding: .7rem; border: 1px solid #aebdaf; border-radius: 8px; font: inherit; }
+    button, .button { display: inline-block; margin-top: 1rem; padding: .7rem 1rem; border: 0; border-radius: 8px; background: #1c6b3c; color: white; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; } .muted { color: #506052; } .warning { border-left: 4px solid #d18a00; padding-left: .75rem; }
+    #result { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 1rem; padding: 1rem; border-radius: 8px; background: #eef4ee; }
+    code { padding: .12rem .3rem; border-radius: 4px; background: #edf1ed; } a { color: #145d35; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>LeeTec Engine API starter</h1>
+  <p>Use the LeeTec REST API to start M-Pesa STK Push prompts from your website backend and confirm payment before fulfilment.</p>
+  <a class="button" href="https://leetec.online/login?mode=register">Create a LeeTec workspace</a>
+  <a class="button" href="https://leetec.online/docs">Read the API docs</a>
+</header>
+<main>
+  <section class="card">
+    <h2>Before testing</h2>
+    <ol>
+      <li>Create a LeeTec workspace and an API key.</li>
+      <li>Activate a Till, PayBill, or Bank under Workspace → Payout methods.</li>
+      <li>Run the server-side example with <code>LEETEC_API_KEY</code> and <code>LEETEC_BASE_URL=https://leetec.online</code> in its environment.</li>
+      <li>Set <code>ALLOWED_ORIGIN=https://leetech254.github.io</code> on that backend when using this GitHub Pages site.</li>
+    </ol>
+    <p class="warning"><strong>Security:</strong> GitHub Pages is static hosting. Never put a LeeTec API key in this page or in browser JavaScript. The form below calls your backend URL.</p>
+  </section>
+
+  <section class="card" style="margin-top:1rem">
+    <h2>STK Push tester</h2>
+    <p class="muted">Enter the public HTTPS URL of your deployed copy of <code>examples/node/server.mjs</code>. For local testing, use <code>http://localhost:3000</code>.</p>
+    <form id="payment-form">
+      <label>Backend URL
+        <input id="backend" type="url" placeholder="https://your-api.example.com" required>
+      </label>
+      <label>Customer phone number
+        <input name="phoneNumber" inputmode="numeric" pattern="254[0-9]{9}" placeholder="254712345678" required>
+      </label>
+      <label>Amount (KES)
+        <input name="amount" type="number" min="1" step="1" value="100" required>
+      </label>
+      <label>Account reference
+        <input name="accountReference" maxlength="64" placeholder="ORDER-1001" required>
+      </label>
+      <button id="submit" type="submit">Send STK Push</button>
+    </form>
+    <div id="result" role="status">Ready. Configure your backend URL, then submit a test payment.</div>
+  </section>
+
+  <section class="grid" style="margin-top:1rem">
+    <article class="card"><h2>Backend code</h2><p>The repository includes a dependency-free Node.js client, Python client, PHP client, server routes, environment template, and mock tests.</p><a href="https://github.com/leetech254/Lee-Tech-Engine">Open the GitHub repository</a></article>
+    <article class="card"><h2>Payment rule</h2><p>An accepted prompt is not proof of payment. Fulfil only after status is exactly <code>SUCCESS</code> and your backend reconciles amount, phone, reference, and receipt.</p><a href="https://leetec.online/api-reference">View API reference</a></article>
+  </section>
+</main>
+<script>
+  const form = document.querySelector('#payment-form');
+  const backendInput = document.querySelector('#backend');
+  const button = document.querySelector('#submit');
+  const result = document.querySelector('#result');
+  backendInput.value = localStorage.getItem('leetecBackendUrl') || '';
+  const show = value => { result.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2); };
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  form.addEventListener('submit', async event => {
+    event.preventDefault(); button.disabled = true;
+    const backend = backendInput.value.replace(/\/$/, ''); localStorage.setItem('leetecBackendUrl', backend);
+    const data = Object.fromEntries(new FormData(form)); data.amount = Number(data.amount);
+    show('Sending the STK Push request…');
+    try {
+      const response = await fetch(backend + '/payments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      const accepted = await response.json();
+      if (!response.ok) throw new Error(accepted.message || accepted.error || 'The payment request failed');
+      show({ message: 'Prompt accepted. Approve it on the phone, then wait for status.', requestId: accepted.requestId, provider: accepted.provider });
+      for (let attempt = 1; attempt <= 12; attempt += 1) {
+        await wait(5000);
+        const statusResponse = await fetch(backend + '/payments/status?requestId=' + encodeURIComponent(accepted.requestId));
+        const status = await statusResponse.json();
+        if (!statusResponse.ok) throw new Error(status.message || 'Status lookup failed');
+        show({ message: `Status check ${attempt}/12`, requestId: accepted.requestId, provider: status });
+        if (String(status.status || status.transactionStatus || '').toUpperCase() === 'SUCCESS') { show({ message: 'SUCCESS received. Reconcile in your backend before fulfilment.', requestId: accepted.requestId, provider: status }); break; }
+      }
+    } catch (error) { show({ error: error.message }); }
+    finally { button.disabled = false; }
+  });
+</script>
+</body>
+</html>
