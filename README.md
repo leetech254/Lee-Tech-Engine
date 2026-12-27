@@ -42,11 +42,10 @@ Use these values on the server:
 ```dotenv
 LEETEC_API_KEY=your_server_secret
 LEETEC_BASE_URL=https://leetec.online
-ALLOWED_ORIGIN=https://your-website.example
 PORT=3000
 ```
 
-`LEETEC_BASE_URL` is the LeeTec provider base URL. `ALLOWED_ORIGIN` must be the exact public origin of the website that calls your backend, such as `https://leetech254.github.io`. Do not put `LEETEC_API_KEY` in GitHub Pages, browser JavaScript, mobile app code, or a public repository.
+`LEETEC_BASE_URL` is the LeeTec provider base URL. Do not put `LEETEC_API_KEY` in GitHub Pages, browser JavaScript, mobile app code, or a public repository.
 
 For Node.js, load the environment file and start the backend with:
 
@@ -58,7 +57,7 @@ node --env-file=.env examples/node/server.mjs
 
 Open the [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/). Enable the direct test mode, paste a restricted test API key, enter a Kenyan phone number you control, a positive whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone.
 
-The public tester calls LeeTec directly at `https://leetec.online`. It does not ask for a backend URL. The key is held only in page memory, is not saved, and is cleared after the request. Direct browser calls work only when LeeTec allows the Pages origin with CORS.
+The public tester calls LeeTec directly at `https://leetec.online`. It does not ask for a backend URL. The key is held only in page memory, is not saved, and is cleared after the request.
 
 Use the server-side backend mode for production. Never paste a production key into a public website.
 
@@ -167,7 +166,6 @@ The repository also passes Node.js syntax checks and Python compilation checks. 
 
 - Keep the LeeTec API key on the backend.
 - Use HTTPS for the website and backend.
-- Set `ALLOWED_ORIGIN` to the exact website origin.
 - Add authentication, CSRF protection, and rate limiting before exposing payment routes to customers.
 - Validate amount, phone number, account reference, and order ownership on the server.
 - Persist and reuse a request ID when retrying the same payment.

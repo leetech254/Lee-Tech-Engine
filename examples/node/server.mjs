@@ -7,13 +7,9 @@ import { LeeTecClient } from './leetec-client.mjs';
 const client = new LeeTecClient({ apiKey: process.env.LEETEC_API_KEY, baseUrl: process.env.LEETEC_BASE_URL });
 const port = Number(process.env.PORT || 3000);
 const testerPage = fileURLToPath(new URL('./stkpush.html', import.meta.url));
-const allowedOrigin = process.env.ALLOWED_ORIGIN || '';
 
 function json(res, status, data) {
-  res.writeHead(status, {
-    'content-type': 'application/json',
-    ...(allowedOrigin ? { 'access-control-allow-origin': allowedOrigin, vary: 'Origin' } : {}),
-  });
+  res.writeHead(status, { 'content-type': 'application/json' });
   res.end(JSON.stringify(data));
 }
 function body(req) {
@@ -23,15 +19,6 @@ function body(req) {
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
-    if (req.method === 'OPTIONS' && (url.pathname === '/payments' || url.pathname === '/payments/status')) {
-      res.writeHead(204, {
-        ...(allowedOrigin ? { 'access-control-allow-origin': allowedOrigin, vary: 'Origin' } : {}),
-        'access-control-allow-methods': 'GET, POST, OPTIONS',
-        'access-control-allow-headers': 'content-type',
-      });
-      res.end();
-      return;
-    }
     if (req.method === 'GET' && url.pathname === '/stkpush') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       res.end(await readFile(testerPage));

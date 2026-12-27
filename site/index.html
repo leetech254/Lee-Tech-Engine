@@ -37,7 +37,7 @@
     <ol>
       <li>Create a LeeTec workspace and an API key.</li>
       <li>Activate a Till, PayBill, or Bank under Workspace → Payout methods.</li>
-      <li>For the public tester, use a restricted test key and confirm that LeeTec allows this Pages origin with CORS.</li>
+      <li>For the public tester, use a restricted test key for temporary testing.</li>
       <li>For production websites, keep <code>LEETEC_API_KEY</code> and <code>LEETEC_BASE_URL=https://leetec.online</code> on your server.</li>
     </ol>
     <p class="warning"><strong>Test-only:</strong> the direct tester keeps the key in page memory and clears it after the request. Never use a production key in a public browser page.</p>
@@ -49,7 +49,7 @@
     <label>Temporary LeeTec API key
       <input id="direct-key" type="password" autocomplete="off" placeholder="Paste a restricted test key" required>
     </label>
-    <p class="warning"><strong>CORS requirement:</strong> this mode calls <code>https://leetec.online</code> directly. It works only when LeeTec permits this website origin. Use the server integration for production.</p>
+    <p class="warning"><strong>Test-only mode:</strong> this page calls <code>https://leetec.online</code> directly. Use the server integration for production.</p>
     <form id="payment-form">
       <label>Customer phone number
         <input name="phoneNumber" inputmode="numeric" pattern="254[0-9]{9}" placeholder="254712345678" required>
@@ -71,8 +71,7 @@
     <h3>Server environment</h3>
     <button class="copy" data-copy="env-code">Copy</button>
     <pre id="env-code"><code>LEETEC_API_KEY=your_server_secret
-LEETEC_BASE_URL=https://leetec.online
-ALLOWED_ORIGIN=https://your-website.example</code></pre>
+LEETEC_BASE_URL=https://leetec.online</code></pre>
     <h3>Browser request</h3>
     <button class="copy" data-copy="browser-code">Copy</button>
     <pre id="browser-code"><code>const response = await fetch('https://your-api.example/payments', {
