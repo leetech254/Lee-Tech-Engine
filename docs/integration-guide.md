@@ -1,0 +1,128 @@
+# LeeTec Engine integration guide
+
+This guide shows a safe server-side integration for LeeTec Engine M-Pesa STK Push payments.
+
+## 1. Configure the LeeTec workspace
+
+Activate a Till, PayBill, or Bank under **Workspace → Payout methods**. Collections route to the configured destination. Requests without an active destination return `412 PAYOUT_METHOD_REQUIRED`. Insufficient LeeTec wallet balance returns `402 INSUFFICIENT_WALLET_FUNDS`.
+
+LeeTec Engine is independent of Safaricom. Your application integrates with the LeeTec REST API and should describe the payment provider accurately to customers.
+
+## 2. Keep credentials on the server
+
+Use `https://leetec.online` as the base URL. Authenticate with either:
+
+```http
+Authorization: Bearer YOUR_API_KEY
+```
+
+or:
+
+```http
+x-api-key: YOUR_API_KEY
+```
+
+The examples use the Bearer form. Store the key in a server secret or environment variable. Do not expose it in browser JavaScript, mobile bundles, logs, error pages, or committed files.
+
+## 3. Create an STK Push
+
+Call `POST /api/v1/stkpush` with JSON like this:
+
+```json
+{
+  "phoneNumber": "2547XXXXXXXX",
+  "amount": 100,
+  "accountReference": "ORDER-1001",
+  "requestId": "order-1001-attempt-1"
+}
+```
+
+`phoneNumber`, `amount`, `accountReference`, and a unique `requestId` are required. Use a Kenyan phone number and a positive whole-KES amount. Add `tillId` only when selecting an active payout method explicitly.
+
+Generate or persist the request ID in your order database before calling LeeTec. Reuse the same request ID only when retrying the same payment. Do not create a new request ID for an uncertain retry unless your business rules intentionally create a second payment attempt.
+
+Equivalent cURL:
+
+```bash
+curl -X POST 'https://leetec.online/api/v1/stkpush' \
+  -H 'authorization: Bearer YOUR_API_KEY' \
+  -H 'content-type: application/json' \
+  -d '{"phoneNumber":"2547XXXXXXXX","amount":100,"accountReference":"ORDER-1001","requestId":"order-1001-attempt-1"}'
+```
+
+An accepted API response means that the prompt was accepted for processing. It is not proof of payment.
+
+## 4. Check status before fulfilment
+
+Use:
+
+```http
+GET /api/v1/transactions/status?requestId=YOUR_REQUEST_ID
+```
+
+You can also review:
+
+```http
+GET /api/v1/transactions
+```
+
+Persist the provider response for audit and reconciliation. Fulfil an order only when the final status is exactly `SUCCESS`. Before fulfilment, compare the transaction amount, customer phone number, account reference, and receipt with the order. Make fulfilment idempotent so repeated status checks cannot create duplicate shipments, credits, or access grants.
+
+## 5. Polling and webhooks
+
+A merchant webhook is not required for LeeTec to record Safaricom callbacks. A backend may use a signed LeeTec webhook for automatic notifications when that feature is configured for the account. Verify the signature using the exact current LeeTec webhook instructions, reject invalid signatures, return a fast 2xx response after durable receipt, and process duplicate deliveries safely.
+
+If your integration uses status polling instead, use a bounded backoff and stop after your business-defined timeout. Do not treat a timeout as success.
+
+## 6. Error handling
+
+Handle HTTP errors by status code and preserve the provider body for an internal diagnostic record. Never send the API key or full provider payload to the browser.
+
+Known LeeTec workspace errors include:
+
+| HTTP status | Code | Meaning | Operator action |
+| --- | --- | --- | --- |
+| `402` | `INSUFFICIENT_WALLET_FUNDS` | The LeeTec wallet cannot cover applicable platform fees. | Fund the wallet or contact the account operator. |
+| `412` | `PAYOUT_METHOD_REQUIRED` | No active Till, PayBill, or Bank is available for routing. | Activate a payout method or pass a valid active `tillId`. |
+
+Also handle authentication failures, validation errors, rate limits, network failures, and unexpected 5xx responses. Retry only transient network or server failures. Do not blindly retry validation, authentication, payout configuration, or insufficient-funds errors.
+
+## 7. Recommended order state machine
+
+1. Create an order with `PENDING_PAYMENT`.
+2. Validate the amount and Kenyan phone number on your server.
+3. Generate and persist a unique request ID.
+4. Call LeeTec once for that request ID.
+5. Save the provider response and show the customer that an STK prompt was sent.
+6. Poll the status endpoint or process a verified webhook.
+7. Move to `PAID` only after the final status is `SUCCESS` and reconciliation passes.
+8. Move to an explicit failure or expiry state when the payment is not successful.
+
+Do not trust an amount, status, receipt, or request ID supplied by the browser. Resolve those values from your database.
+
+## 8. Test safely
+
+Use a phone you control and follow the LeeTec workspace payment and fee requirements. The included automated tests mock the transport and never call the live API. Run them with:
+
+```bash
+node --test examples/node/leetec-client.test.mjs
+```
+
+## 9. Production checklist
+
+- [ ] API key is stored in a server secret manager.
+- [ ] Browser code calls your backend, not LeeTec directly.
+- [ ] A payout method is active.
+- [ ] `requestId` is unique per payment attempt and persisted.
+- [ ] Amounts are positive whole KES values.
+- [ ] The status endpoint is checked before fulfilment.
+- [ ] Fulfilment is idempotent.
+- [ ] Provider errors are logged without secrets.
+- [ ] Webhook signatures are verified if webhooks are enabled.
+- [ ] Duplicate webhook events and repeated status checks are safe.
+- [ ] Test and live credentials are separated.
+
+## Source links
+
+- [LeeTec docs](https://leetec.online/docs)
+- [LeeTec API reference](https://leetec.online/api-reference)
