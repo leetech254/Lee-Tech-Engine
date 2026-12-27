@@ -14,7 +14,18 @@ LEETEC_BASE_URL=https://leetec.online
 PORT=3000
 ```
 
-Never put `LEETEC_API_KEY` in frontend JavaScript.
+Never put a production `LEETEC_API_KEY` in frontend JavaScript. The repository also includes a temporary stateless Vercel proxy under `api/test/`; it receives a restricted test key only in the request and does not require a LeeTec key environment variable.
+
+### Temporary GitHub Pages tester proxy
+
+Import this repository into Vercel and attach `ref.leetec.online` as its custom domain. Do **not** configure `LEETEC_API_KEY` in Vercel for this test proxy. The GitHub Pages tester calls:
+
+```text
+POST https://ref.leetec.online/api/test/stkpush
+GET  https://ref.leetec.online/api/test/status?requestId=...
+```
+
+The proxy forwards the temporary Bearer key to LeeTec and does not persist it. Its CORS allow-list is restricted to `https://leetech254.github.io`. This proxy is for restricted testing only; use a server-side secret for production.
 
 ## 2. Add a payment button to the website
 

@@ -40,16 +40,16 @@
       <li>For the public tester, use a restricted test key for temporary testing.</li>
       <li>For production websites, keep <code>LEETEC_API_KEY</code> and <code>LEETEC_BASE_URL=https://leetec.online</code> on your server.</li>
     </ol>
-    <p class="warning"><strong>Test-only:</strong> the direct tester keeps the key in page memory and clears it after the request. Never use a production key in a public browser page.</p>
+    <p class="warning"><strong>Test-only:</strong> the tester sends the restricted key only for this request through <code>ref.leetec.online</code>. It is not stored by this repository or proxy and is cleared from the page after the request. Never use a production key.</p>
   </section>
 
   <section class="card" style="margin-top:1rem">
-    <h2>Direct STK Push tester</h2>
+    <h2>Temporary STK Push tester</h2>
     <p class="muted">Paste a restricted test API key for this one-time browser test. It is never saved and is cleared after the request.</p>
     <label>Temporary LeeTec API key
       <input id="direct-key" type="password" autocomplete="off" placeholder="Paste a restricted test key" required>
     </label>
-    <p class="warning"><strong>Test-only mode:</strong> this page calls <code>https://leetec.online</code> directly. Use the server integration for production.</p>
+    <p class="warning"><strong>Stateless test mode:</strong> the proxy forwards your temporary key to LeeTec for this request only. It does not use a stored LeeTec key. Use the server integration for production.</p>
     <form id="payment-form">
       <label>Customer phone number
         <input name="phoneNumber" inputmode="tel" pattern="(?:0[17][0-9]{8}|254[17][0-9]{8})" placeholder="07XXXXXXXX, 0116XXXXXX, or 2547XXXXXXXX" required>
@@ -127,13 +127,13 @@ const payment = await response.json();</code></pre>
     show('Sending the STK Push request…');
     try {
       const headers = { 'content-type': 'application/json', authorization: `Bearer ${directKey}` };
-      const response = await fetch('https://leetec.online/api/v1/stkpush', { method: 'POST', headers, body: JSON.stringify(data) });
+      const response = await fetch('https://ref.leetec.online/api/test/stkpush', { method: 'POST', headers, body: JSON.stringify(data) });
       const accepted = await response.json();
       if (!response.ok) throw new Error(accepted.message || accepted.error || 'The payment request failed');
       show({ message: 'Prompt accepted. Approve it on the phone, then wait for status.', requestId: accepted.requestId, provider: accepted });
       for (let attempt = 1; attempt <= 12; attempt += 1) {
         await wait(5000);
-        const statusResponse = await fetch('https://leetec.online/api/v1/transactions/status?requestId=' + encodeURIComponent(accepted.requestId), { headers: { authorization: `Bearer ${directKey}` } });
+        const statusResponse = await fetch('https://ref.leetec.online/api/test/status?requestId=' + encodeURIComponent(accepted.requestId), { headers: { authorization: `Bearer ${directKey}` } });
         const status = await statusResponse.json();
         if (!statusResponse.ok) throw new Error(status.message || 'Status lookup failed');
         show({ message: `Status check ${attempt}/12`, requestId: accepted.requestId, provider: status });
@@ -141,7 +141,7 @@ const payment = await response.json();</code></pre>
       }
     } catch (error) {
       const message = error instanceof TypeError && error.message === 'Failed to fetch'
-        ? 'The browser could not read LeeTec’s response. LeeTec must allow this GitHub Pages origin with CORS; GitHub Pages cannot bypass that browser security rule. Use the included server integration for testing and production, or ask LeeTec to enable CORS for https://leetech254.github.io.'
+        ? 'The temporary test proxy at ref.leetec.online is unavailable or not configured yet. Confirm that its Vercel deployment and custom domain are active.'
         : error.message;
       show({ error: message });
     }

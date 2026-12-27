@@ -58,9 +58,18 @@ node --env-file=.env examples/node/server.mjs
 
 Open the [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/). Enable the direct test mode, paste a restricted test API key, enter a Kenyan phone number you control, a positive whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone.
 
-The public tester calls LeeTec directly at `https://leetec.online`. It accepts `07XXXXXXXX`, `01XXXXXXXX` (including `0116XXXXXX`), `2547XXXXXXXX`, or `2541XXXXXXXX` and converts the number to LeeTec’s `254...` format automatically. It does not ask for a backend URL. The key is held only in page memory, is not saved, and is cleared after the request.
+The public tester sends the request through the stateless Vercel proxy at `https://ref.leetec.online`. It accepts `07XXXXXXXX`, `01XXXXXXXX` (including `0116XXXXXX`), `2547XXXXXXXX`, or `2541XXXXXXXX` and converts the number to LeeTec’s `254...` format automatically. The temporary key is sent only for the request, is not configured as a Vercel secret, and is cleared from the page after the request.
 
-If the direct tester shows `Failed to fetch`, the browser is enforcing CORS because the LeeTec response does not allow the GitHub Pages origin. This cannot be bypassed from frontend code. Run the included server integration instead, or ask LeeTec to allow `https://leetech254.github.io` for the STK Push and status endpoints.
+### Deploy the temporary test proxy
+
+Import this repository into Vercel, deploy it without a `LEETEC_API_KEY` environment variable, and attach the custom domain `ref.leetec.online`. The proxy endpoints are:
+
+```text
+POST https://ref.leetec.online/api/test/stkpush
+GET  https://ref.leetec.online/api/test/status?requestId=...
+```
+
+The proxy forwards the temporary `Authorization: Bearer ...` header to LeeTec and does not save the key. Restrict the proxy CORS policy to `https://leetech254.github.io`. Use the normal server integration, not this temporary proxy, for production payments.
 
 Use the server-side backend mode for production. Never paste a production key into a public website.
 
