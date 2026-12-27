@@ -139,7 +139,12 @@ const payment = await response.json();</code></pre>
         show({ message: `Status check ${attempt}/12`, requestId: accepted.requestId, provider: status });
         if (String(status.status || status.transactionStatus || '').toUpperCase() === 'SUCCESS') { show({ message: 'SUCCESS received. Reconcile the transaction before fulfilment.', requestId: accepted.requestId, provider: status }); break; }
       }
-    } catch (error) { show({ error: error.message }); }
+    } catch (error) {
+      const message = error instanceof TypeError && error.message === 'Failed to fetch'
+        ? 'The browser could not read LeeTec’s response. LeeTec must allow this GitHub Pages origin with CORS; GitHub Pages cannot bypass that browser security rule. Use the included server integration for testing and production, or ask LeeTec to enable CORS for https://leetech254.github.io.'
+        : error.message;
+      show({ error: message });
+    }
     finally { directKeyInput.value = ''; button.disabled = false; }
   });
 </script>

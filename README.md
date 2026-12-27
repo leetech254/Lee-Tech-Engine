@@ -60,6 +60,8 @@ Open the [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engi
 
 The public tester calls LeeTec directly at `https://leetec.online`. It accepts `07XXXXXXXX`, `01XXXXXXXX` (including `0116XXXXXX`), `2547XXXXXXXX`, or `2541XXXXXXXX` and converts the number to LeeTec’s `254...` format automatically. It does not ask for a backend URL. The key is held only in page memory, is not saved, and is cleared after the request.
 
+If the direct tester shows `Failed to fetch`, the browser is enforcing CORS because the LeeTec response does not allow the GitHub Pages origin. This cannot be bypassed from frontend code. Run the included server integration instead, or ask LeeTec to allow `https://leetech254.github.io` for the STK Push and status endpoints.
+
 Use the server-side backend mode for production. Never paste a production key into a public website.
 
 The first response means only that LeeTec accepted the prompt for processing. It does not prove that the customer paid. A customer may cancel, time out, or fail to approve the prompt.

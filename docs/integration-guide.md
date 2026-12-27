@@ -72,6 +72,8 @@ The public page also has copy buttons for the environment, browser, and server-s
 
 The page also provides **Direct one-time LeeTec test** for a restricted test key. The key is held only in page memory, is not persisted in `localStorage`, and is cleared from the input after the request. It is for temporary testing only; use the server-side backend mode for production and never use a production key in a public browser page.
 
+If the direct test displays `Failed to fetch`, LeeTec has not allowed the GitHub Pages origin with CORS. Browser JavaScript cannot bypass this restriction. Use the included server integration, or ask LeeTec to allow `https://leetech254.github.io` on the STK Push and status endpoints.
+
 ## 5. Use the GitHub Pages developer portal
 
 The repository publishes a static developer portal at [https://leetech254.github.io/Lee-Tech-Engine/](https://leetech254.github.io/Lee-Tech-Engine/). The direct test mode does not ask for a backend URL. It uses a restricted key in page memory and clears it after the request.
