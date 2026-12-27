@@ -58,12 +58,6 @@ The first response only means that the prompt was accepted. It is not confirmati
 You can exercise the same backend without the browser:
 
 ```bash
-node examples/node/server.mjs
-```
-
-5. Create a payment from your own backend or test the example endpoint:
-
-```bash
 curl -X POST http://localhost:3000/payments \
   -H 'content-type: application/json' \
   -d '{"phoneNumber":"2547XXXXXXXX","amount":100,"accountReference":"ORDER-1001"}'
