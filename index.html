@@ -18,6 +18,9 @@
     button, .button { display: inline-block; margin-top: 1rem; padding: .7rem 1rem; border: 0; border-radius: 8px; background: #1c6b3c; color: white; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
     button:disabled { opacity: .55; cursor: wait; } .muted { color: #506052; } .warning { border-left: 4px solid #d18a00; padding-left: .75rem; }
     #result { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 1rem; padding: 1rem; border-radius: 8px; background: #eef4ee; }
+    pre { position: relative; overflow: auto; margin: .75rem 0 0; padding: 1rem; border-radius: 8px; color: #e9f8eb; background: #102219; }
+    pre code { padding: 0; color: inherit; background: transparent; }
+    .copy { float: right; margin: 0 0 .5rem .5rem; padding: .35rem .6rem; font-size: .85rem; }
     code { padding: .12rem .3rem; border-radius: 4px; background: #edf1ed; } a { color: #145d35; }
   </style>
 </head>
@@ -42,7 +45,7 @@
 
   <section class="card" style="margin-top:1rem">
     <h2>STK Push tester</h2>
-    <p class="muted">Enter the public HTTPS URL of your deployed copy of <code>examples/node/server.mjs</code>. For local testing, use <code>http://localhost:3000</code>.</p>
+    <p class="muted">Enter the public HTTPS URL of your deployed copy of <code>examples/node/server.mjs</code>. This page is ready for a public website backend.</p>
     <form id="payment-form">
       <label>Backend URL
         <input id="backend" type="url" placeholder="https://your-api.example.com" required>
@@ -61,6 +64,40 @@
     <div id="result" role="status">Ready. Configure your backend URL, then submit a test payment.</div>
   </section>
 
+  <section class="card" style="margin-top:1rem">
+    <h2>Copy-ready integration code</h2>
+    <p>Copy these snippets into your server and website. Keep the API key only in the server environment.</p>
+    <h3>Server environment</h3>
+    <button class="copy" data-copy="env-code">Copy</button>
+    <pre id="env-code"><code>LEETEC_API_KEY=your_server_secret
+LEETEC_BASE_URL=https://leetec.online
+ALLOWED_ORIGIN=https://your-website.example</code></pre>
+    <h3>Browser request</h3>
+    <button class="copy" data-copy="browser-code">Copy</button>
+    <pre id="browser-code"><code>const response = await fetch('https://your-api.example/payments', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({
+    phoneNumber: '254712345678',
+    amount: 100,
+    accountReference: 'ORDER-1001'
+  })
+});
+const payment = await response.json();</code></pre>
+    <h3>Server-side LeeTec request</h3>
+    <button class="copy" data-copy="server-code">Copy</button>
+    <pre id="server-code"><code>const response = await fetch(`${process.env.LEETEC_BASE_URL}/api/v1/stkpush`, {
+  method: 'POST',
+  headers: {
+    authorization: `Bearer ${process.env.LEETEC_API_KEY}`,
+    'content-type': 'application/json'
+  },
+  body: JSON.stringify({ phoneNumber, amount, accountReference, requestId })
+});</code></pre>
+    <p class="muted">Use the repository clients when you prefer Python or PHP. The complete server routes, validation, status lookup, and tests are linked below.</p>
+    <a class="button" href="https://github.com/leetech254/Lee-Tech-Engine/tree/main/examples">Copy the Node.js, Python, or PHP examples</a>
+  </section>
+
   <section class="grid" style="margin-top:1rem">
     <article class="card"><h2>Backend code</h2><p>The repository includes a dependency-free Node.js client, Python client, PHP client, server routes, environment template, and mock tests.</p><a href="https://github.com/leetech254/Lee-Tech-Engine">Open the GitHub repository</a></article>
     <article class="card"><h2>Payment rule</h2><p>An accepted prompt is not proof of payment. Fulfil only after status is exactly <code>SUCCESS</code> and your backend reconciles amount, phone, reference, and receipt.</p><a href="https://leetec.online/api-reference">View API reference</a></article>
@@ -74,6 +111,10 @@
   backendInput.value = localStorage.getItem('leetecBackendUrl') || '';
   const show = value => { result.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2); };
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).innerText);
+    const label = button.textContent; button.textContent = 'Copied'; setTimeout(() => button.textContent = label, 1200);
+  }));
   form.addEventListener('submit', async event => {
     event.preventDefault(); button.disabled = true;
     const backend = backendInput.value.replace(/\/$/, ''); localStorage.setItem('leetecBackendUrl', backend);

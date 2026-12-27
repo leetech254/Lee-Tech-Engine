@@ -58,17 +58,17 @@ An accepted API response means that the prompt was accepted for processing. It i
 
 The repository includes a small test page at `examples/node/stkpush.html`. It is served by the example backend, so the API key remains server-side.
 
-From the repository root:
+Deploy the example server to a public Node.js host or add the same routes to your website backend. Configure the environment on the server:
 
 ```bash
 cp .env.example .env
 # Edit .env and set LEETEC_API_KEY to the key from your LeeTec workspace.
-node examples/node/server.mjs
+node --env-file=.env examples/node/server.mjs
 ```
 
-Open [http://localhost:3000/stkpush](http://localhost:3000/stkpush), enter a phone number you control in `254XXXXXXXXX` format, enter a whole-KES amount and order reference, then select **Send STK Push**. Approve the prompt on the phone. The page calls `POST /payments` on the example backend and then polls `GET /payments/status`.
+Open the [public LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/), enter your public backend URL, then enter a phone number you control in `254XXXXXXXXX` format, a whole-KES amount, and an order reference. Select **Send STK Push** and approve the prompt on the phone. The page calls `POST /payments` on your backend and then polls `GET /payments/status`.
 
-This page is a development tester. Add authentication, CSRF protection, order persistence, rate limiting, and server-side order reconciliation before exposing a similar page to real customers.
+The public page also has copy buttons for the environment, browser, and server-side request snippets. Add authentication, CSRF protection, order persistence, rate limiting, and server-side order reconciliation before exposing a similar payment page to real customers.
 
 ## 5. Use the GitHub Pages developer portal
 

@@ -51,4 +51,4 @@ createServer(async (req, res) => {
     const status = error.status && error.status >= 400 && error.status < 500 ? error.status : 400;
     return json(res, status, { error: error.name === 'LeeTecApiError' ? 'provider_error' : 'request_error', message: error.message, code: error.code });
   }
-}).listen(port, () => console.log(`LeeTec example server listening on http://localhost:${port}`));
+}).listen(port, () => console.log(`LeeTec example server listening on port ${port}`));

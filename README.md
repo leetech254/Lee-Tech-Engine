@@ -33,21 +33,19 @@ Keep sufficient LeeTec wallet balance for applicable platform fees. Insufficient
 
 Create an API key from the workspace API-key area. Copy it once into your server environment. Never paste it into `stkpush.html`, browser code, a mobile app, or a public repository.
 
-### 4. Prepare and start the example server
+### 4. Deploy the backend
 
-Install a current Node.js release. From this repository, copy the environment template and set the key:
+Deploy `examples/node/server.mjs` to a public Node.js server or your existing website backend. Copy the environment template and set the server secrets:
 
 ```bash
 cp .env.example .env
-# Edit .env and replace the placeholder LEETEC_API_KEY value.
-node examples/node/server.mjs
+# Edit .env and replace LEETEC_API_KEY with your LeeTec workspace key.
+node --env-file=.env examples/node/server.mjs
 ```
 
-The server starts on `http://localhost:3000`.
+### 5. Open the public STK Push tester
 
-### 5. Open the STK Push test page
-
-Open [http://localhost:3000/stkpush](http://localhost:3000/stkpush). Enter a Kenyan phone number you control, a positive whole-KES amount, and an order reference. Select **Send STK Push**, then approve the prompt on the phone.
+Open the [LeeTec GitHub Pages tester](https://leetech254.github.io/Lee-Tech-Engine/). Enter your public backend URL, a Kenyan phone number you control, a positive whole-KES amount, and an order reference. Select **Send STK Push**, then approve the prompt on the phone.
 
 The page calls your backend. It never calls LeeTec directly and never receives the API key. It polls the backend status route for up to one minute and displays the provider response.
 
@@ -55,17 +53,9 @@ The page calls your backend. It never calls LeeTec directly and never receives t
 
 The first response only means that the prompt was accepted. It is not confirmation of payment. Fulfil an order only when the final transaction status is `SUCCESS`. Reconcile the amount, phone number, account reference, and receipt in your backend before fulfilment.
 
-### 7. Test with cURL instead
+### 7. Copy the integration code
 
-You can exercise the same backend without the browser:
-
-```bash
-curl -X POST http://localhost:3000/payments \
-  -H 'content-type: application/json' \
-  -d '{"phoneNumber":"2547XXXXXXXX","amount":100,"accountReference":"ORDER-1001"}'
-```
-
-Use a phone number you control. The request accepts an STK prompt; it does not confirm that the customer paid.
+The [public developer portal](https://leetech254.github.io/Lee-Tech-Engine/) includes copy buttons for the server environment, browser request, and server-side LeeTec request. The repository also contains complete [Node.js, Python, and PHP examples](https://github.com/leetech254/Lee-Tech-Engine/tree/main/examples).
 
 ### 8. Run automated tests
 
@@ -79,7 +69,7 @@ node --test examples/node/leetec-client.test.mjs
 
 The static developer portal is deployed at [https://leetech254.github.io/Lee-Tech-Engine/](https://leetech254.github.io/Lee-Tech-Engine/) by the GitHub Actions workflow. GitHub Pages cannot safely store a LeeTec API key, so the page asks for the public URL of your backend.
 
-Deploy `examples/node/server.mjs` to a server that supports Node.js, then set these server-side environment variables:
+Deploy `examples/node/server.mjs` to a server that supports Node.js, or copy the route into your existing backend. Set these server-side environment variables:
 
 ```dotenv
 LEETEC_API_KEY=your_server_secret
