@@ -27,7 +27,7 @@ Requests without an active payout method return `412 PAYOUT_METHOD_REQUIRED`. In
 - [`examples/python/leetec_client.py`](examples/python/leetec_client.py) — Python standard-library client.
 - [`examples/php/LeeTecClient.php`](examples/php/LeeTecClient.php) — PHP cURL client.
 - [`site/index.html`](site/index.html) — GitHub Pages developer portal with copy buttons.
-- [`vercel.json`](vercel.json) — Vercel Node.js runtime, function timeout, and no-store configuration.
+- [`vercel.json`](vercel.json) — Vercel no-store response-header configuration.
 - [`.github/workflows/pages.yml`](.github/workflows/pages.yml) — GitHub Pages deployment workflow.
 - [`.env.example`](.env.example) — complete server environment template with no credentials.
 
@@ -63,7 +63,7 @@ The public tester sends the request through the stateless Vercel proxy at `https
 
 ### Deploy the temporary test proxy
 
-Import this repository into Vercel with the default project settings: no build command, no output directory, and the repository root as the project root. The included `vercel.json` selects the Node.js 20 runtime and disables caching for proxy responses. Deploy it without a `LEETEC_API_KEY` environment variable, and attach the custom domain `ref.leetec.online`. The proxy endpoints are:
+Import this repository into Vercel with the default project settings: no build command, no output directory, and the repository root as the project root. Vercel automatically detects the Node.js serverless functions under `api/`, and the included `vercel.json` disables caching for proxy responses. Deploy it without a `LEETEC_API_KEY` environment variable, and attach the custom domain `ref.leetec.online`. The proxy endpoints are:
 
 ```text
 POST https://ref.leetec.online/api/test/stkpush

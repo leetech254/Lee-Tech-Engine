@@ -1,4 +1,4 @@
-const { rejectUnlessAllowed, forward } = require('./_proxy');
+const { rejectUnlessAllowed, forward } = require('../../lib/test-proxy');
 
 module.exports = async function handler(req, res) {
   if (rejectUnlessAllowed(req, res)) return;
