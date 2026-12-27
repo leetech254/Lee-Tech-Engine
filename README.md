@@ -13,6 +13,8 @@ LeeTec Engine is an independent payment integration platform. It connects a back
 - `examples/node/leetec-client.test.mjs` — mock-based tests that never call the live payment API.
 - `examples/python/leetec_client.py` — Python standard-library client.
 - `examples/php/LeeTecClient.php` — PHP cURL client.
+- `site/index.html` — the GitHub Pages developer portal and configurable browser tester.
+- `.github/workflows/pages.yml` — automatic GitHub Pages deployment from `main`.
 - `.env.example` — server configuration template with no credentials.
 
 ## End-to-end browser test
@@ -72,6 +74,22 @@ The tests mock the network and never send a live payment:
 ```bash
 node --test examples/node/leetec-client.test.mjs
 ```
+
+## GitHub Pages website
+
+The static developer portal is deployed at [https://leetech254.github.io/Lee-Tech-Engine/](https://leetech254.github.io/Lee-Tech-Engine/) by the GitHub Actions workflow. GitHub Pages cannot safely store a LeeTec API key, so the page asks for the public URL of your backend.
+
+Deploy `examples/node/server.mjs` to a server that supports Node.js, then set these server-side environment variables:
+
+```dotenv
+LEETEC_API_KEY=your_server_secret
+LEETEC_BASE_URL=https://leetec.online
+ALLOWED_ORIGIN=https://leetech254.github.io
+```
+
+Open the Pages site, enter that backend URL, and use the STK Push form. The static site sends requests to your backend, while the backend adds the LeeTec authentication header. Do not set `LEETEC_API_KEY` in GitHub Pages, frontend JavaScript, or a browser-visible `.env` file.
+
+For a production website, copy the same backend pattern into your application server and keep order creation, request IDs, status reconciliation, fulfilment, authentication, CSRF protection, and rate limiting on the server.
 
 ## Payment state rule
 

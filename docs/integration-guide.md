@@ -70,7 +70,23 @@ Open [http://localhost:3000/stkpush](http://localhost:3000/stkpush), enter a pho
 
 This page is a development tester. Add authentication, CSRF protection, order persistence, rate limiting, and server-side order reconciliation before exposing a similar page to real customers.
 
-## 5. Check status before fulfilment
+## 5. Use the GitHub Pages developer portal
+
+The repository publishes a static developer portal at [https://leetech254.github.io/Lee-Tech-Engine/](https://leetech254.github.io/Lee-Tech-Engine/). GitHub Pages can host the form and documentation, but it cannot safely store a LeeTec API key or run the server-side payment proxy.
+
+Deploy `examples/node/server.mjs` to a Node.js host and configure its server environment:
+
+```dotenv
+LEETEC_API_KEY=your_server_secret
+LEETEC_BASE_URL=https://leetec.online
+ALLOWED_ORIGIN=https://leetech254.github.io
+```
+
+Open the Pages site and enter the public HTTPS URL of that backend in the **Backend URL** field. The site calls `/payments` and `/payments/status` on your backend. The backend calls LeeTec with the API key and uses `LEETEC_BASE_URL` for the provider connection.
+
+The `ALLOWED_ORIGIN` value must be the exact frontend origin. Do not use `*` for a payment backend. Use HTTPS for the deployed backend, add authentication and rate limiting, and keep API keys out of GitHub Pages, frontend source, and browser storage.
+
+## 6. Check status before fulfilment
 
 Use:
 
@@ -86,13 +102,13 @@ GET /api/v1/transactions
 
 Persist the provider response for audit and reconciliation. Fulfil an order only when the final status is exactly `SUCCESS`. Before fulfilment, compare the transaction amount, customer phone number, account reference, and receipt with the order. Make fulfilment idempotent so repeated status checks cannot create duplicate shipments, credits, or access grants.
 
-## 6. Polling and webhooks
+## 7. Polling and webhooks
 
 A merchant webhook is not required for LeeTec to record Safaricom callbacks. A backend may use a signed LeeTec webhook for automatic notifications when that feature is configured for the account. Verify the signature using the exact current LeeTec webhook instructions, reject invalid signatures, return a fast 2xx response after durable receipt, and process duplicate deliveries safely.
 
 If your integration uses status polling instead, use a bounded backoff and stop after your business-defined timeout. Do not treat a timeout as success.
 
-## 7. Error handling
+## 8. Error handling
 
 Handle HTTP errors by status code and preserve the provider body for an internal diagnostic record. Never send the API key or full provider payload to the browser.
 
@@ -105,7 +121,7 @@ Known LeeTec workspace errors include:
 
 Also handle authentication failures, validation errors, rate limits, network failures, and unexpected 5xx responses. Retry only transient network or server failures. Do not blindly retry validation, authentication, payout configuration, or insufficient-funds errors.
 
-## 8. Recommended order state machine
+## 9. Recommended order state machine
 
 1. Create an order with `PENDING_PAYMENT`.
 2. Validate the amount and Kenyan phone number on your server.
@@ -118,7 +134,7 @@ Also handle authentication failures, validation errors, rate limits, network fai
 
 Do not trust an amount, status, receipt, or request ID supplied by the browser. Resolve those values from your database.
 
-## 9. Test safely
+## 10. Test safely
 
 Use a phone you control and follow the LeeTec workspace payment and fee requirements. The included automated tests mock the transport and never call the live API. Run them with:
 
@@ -126,7 +142,7 @@ Use a phone you control and follow the LeeTec workspace payment and fee requirem
 node --test examples/node/leetec-client.test.mjs
 ```
 
-## 10. Production checklist
+## 11. Production checklist
 
 - [ ] API key is stored in a server secret manager.
 - [ ] Browser code calls your backend, not LeeTec directly.
@@ -145,3 +161,4 @@ node --test examples/node/leetec-client.test.mjs
 - [LeeTec docs](https://leetec.online/docs)
 - [LeeTec API reference](https://leetec.online/api-reference)
 - [Create a LeeTec workspace](https://leetec.online/login?mode=register)
+- [LeeTec GitHub Pages developer portal](https://leetech254.github.io/Lee-Tech-Engine/)
