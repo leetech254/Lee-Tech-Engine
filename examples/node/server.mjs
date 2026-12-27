@@ -1,9 +1,12 @@
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { LeeTecClient } from './leetec-client.mjs';
 
 const client = new LeeTecClient({ apiKey: process.env.LEETEC_API_KEY, baseUrl: process.env.LEETEC_BASE_URL });
 const port = Number(process.env.PORT || 3000);
+const testerPage = fileURLToPath(new URL('./stkpush.html', import.meta.url));
 
 function json(res, status, data) {
   res.writeHead(status, { 'content-type': 'application/json' });
@@ -16,6 +19,11 @@ function body(req) {
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
+    if (req.method === 'GET' && url.pathname === '/stkpush') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(await readFile(testerPage));
+      return;
+    }
     if (req.method === 'POST' && url.pathname === '/payments') {
       const input = await body(req);
       const requestId = input.requestId || `web-${randomUUID()}`;

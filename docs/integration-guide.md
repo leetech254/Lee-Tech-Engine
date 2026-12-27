@@ -2,9 +2,11 @@
 
 This guide shows a safe server-side integration for LeeTec Engine M-Pesa STK Push payments.
 
-## 1. Configure the LeeTec workspace
+## 1. Create and configure the LeeTec workspace
 
-Activate a Till, PayBill, or Bank under **Workspace → Payout methods**. Collections route to the configured destination. Requests without an active destination return `412 PAYOUT_METHOD_REQUIRED`. Insufficient LeeTec wallet balance returns `402 INSUFFICIENT_WALLET_FUNDS`.
+Create an account from the official [LeeTec workspace registration page](https://leetec.online/login?mode=register). After verification, add and activate a Till, PayBill, or Bank under **Workspace → Payout methods**. Collections route to the configured destination. Requests without an active destination return `412 PAYOUT_METHOD_REQUIRED`. Insufficient LeeTec wallet balance returns `402 INSUFFICIENT_WALLET_FUNDS`.
+
+Create an API key in the workspace API-key area. Keep enough LeeTec wallet balance for applicable platform fees before running a live test.
 
 LeeTec Engine is independent of Safaricom. Your application integrates with the LeeTec REST API and should describe the payment provider accurately to customers.
 
@@ -52,7 +54,23 @@ curl -X POST 'https://leetec.online/api/v1/stkpush' \
 
 An accepted API response means that the prompt was accepted for processing. It is not proof of payment.
 
-## 4. Check status before fulfilment
+## 4. Run the browser STK Push tester
+
+The repository includes a small test page at `examples/node/stkpush.html`. It is served by the example backend, so the API key remains server-side.
+
+From the repository root:
+
+```bash
+cp .env.example .env
+# Edit .env and set LEETEC_API_KEY to the key from your LeeTec workspace.
+node examples/node/server.mjs
+```
+
+Open [http://localhost:3000/stkpush](http://localhost:3000/stkpush), enter a phone number you control in `254XXXXXXXXX` format, enter a whole-KES amount and order reference, then select **Send STK Push**. Approve the prompt on the phone. The page calls `POST /payments` on the example backend and then polls `GET /payments/status`.
+
+This page is a development tester. Add authentication, CSRF protection, order persistence, rate limiting, and server-side order reconciliation before exposing a similar page to real customers.
+
+## 5. Check status before fulfilment
 
 Use:
 
@@ -68,13 +86,13 @@ GET /api/v1/transactions
 
 Persist the provider response for audit and reconciliation. Fulfil an order only when the final status is exactly `SUCCESS`. Before fulfilment, compare the transaction amount, customer phone number, account reference, and receipt with the order. Make fulfilment idempotent so repeated status checks cannot create duplicate shipments, credits, or access grants.
 
-## 5. Polling and webhooks
+## 6. Polling and webhooks
 
 A merchant webhook is not required for LeeTec to record Safaricom callbacks. A backend may use a signed LeeTec webhook for automatic notifications when that feature is configured for the account. Verify the signature using the exact current LeeTec webhook instructions, reject invalid signatures, return a fast 2xx response after durable receipt, and process duplicate deliveries safely.
 
 If your integration uses status polling instead, use a bounded backoff and stop after your business-defined timeout. Do not treat a timeout as success.
 
-## 6. Error handling
+## 7. Error handling
 
 Handle HTTP errors by status code and preserve the provider body for an internal diagnostic record. Never send the API key or full provider payload to the browser.
 
@@ -87,7 +105,7 @@ Known LeeTec workspace errors include:
 
 Also handle authentication failures, validation errors, rate limits, network failures, and unexpected 5xx responses. Retry only transient network or server failures. Do not blindly retry validation, authentication, payout configuration, or insufficient-funds errors.
 
-## 7. Recommended order state machine
+## 8. Recommended order state machine
 
 1. Create an order with `PENDING_PAYMENT`.
 2. Validate the amount and Kenyan phone number on your server.
@@ -100,7 +118,7 @@ Also handle authentication failures, validation errors, rate limits, network fai
 
 Do not trust an amount, status, receipt, or request ID supplied by the browser. Resolve those values from your database.
 
-## 8. Test safely
+## 9. Test safely
 
 Use a phone you control and follow the LeeTec workspace payment and fee requirements. The included automated tests mock the transport and never call the live API. Run them with:
 
@@ -108,7 +126,7 @@ Use a phone you control and follow the LeeTec workspace payment and fee requirem
 node --test examples/node/leetec-client.test.mjs
 ```
 
-## 9. Production checklist
+## 10. Production checklist
 
 - [ ] API key is stored in a server secret manager.
 - [ ] Browser code calls your backend, not LeeTec directly.
@@ -126,3 +144,4 @@ node --test examples/node/leetec-client.test.mjs
 
 - [LeeTec docs](https://leetec.online/docs)
 - [LeeTec API reference](https://leetec.online/api-reference)
+- [Create a LeeTec workspace](https://leetec.online/login?mode=register)

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeeTec STK Push tester</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #17211b; background: #f2f6f1; }
+    main { max-width: 720px; margin: 3rem auto; padding: 0 1rem; }
+    .card { background: white; border: 1px solid #d5e1d5; border-radius: 14px; padding: 1.5rem; box-shadow: 0 8px 28px #132b1712; }
+    h1 { margin-top: 0; }
+    label { display: block; margin-top: 1rem; font-weight: 650; }
+    input { box-sizing: border-box; width: 100%; margin-top: .35rem; padding: .75rem; border: 1px solid #aebdaf; border-radius: 8px; font: inherit; }
+    button { margin-top: 1.25rem; padding: .75rem 1rem; border: 0; border-radius: 8px; background: #1c6b3c; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .hint { color: #506052; font-size: .94rem; }
+    #result { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 1rem; padding: 1rem; border-radius: 8px; background: #eef4ee; }
+    .warning { border-left: 4px solid #d18a00; padding-left: .75rem; }
+    a { color: #145d35; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <h1>LeeTec STK Push tester</h1>
+    <p>Use this page with a phone you control. It sends the form to this example server; your LeeTec API key remains on the server.</p>
+    <p class="hint">Phone format: <code>2547XXXXXXXX</code>. Amount: a positive whole number of Kenyan shillings.</p>
+    <p class="warning"><strong>Payment rule:</strong> an accepted prompt is not a confirmed payment. Fulfil an order only after the status becomes <code>SUCCESS</code> and your backend reconciles the transaction.</p>
+    <form id="payment-form">
+      <label>Customer phone number
+        <input name="phoneNumber" inputmode="numeric" pattern="254[0-9]{9}" placeholder="254712345678" required>
+      </label>
+      <label>Amount (KES)
+        <input name="amount" type="number" min="1" step="1" value="100" required>
+      </label>
+      <label>Account reference
+        <input name="accountReference" maxlength="64" placeholder="ORDER-1001" required>
+      </label>
+      <button id="submit" type="submit">Send STK Push</button>
+    </form>
+    <div id="result" role="status">Ready. Submit the form to start a payment.</div>
+  </section>
+</main>
+<script>
+  const form = document.querySelector('#payment-form');
+  const button = document.querySelector('#submit');
+  const result = document.querySelector('#result');
+  const show = value => { result.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2); };
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    button.disabled = true;
+    show('Sending the STK Push request…');
+    const data = Object.fromEntries(new FormData(form));
+    data.amount = Number(data.amount);
+    try {
+      const response = await fetch('/payments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      const accepted = await response.json();
+      if (!response.ok) throw new Error(accepted.message || accepted.error || 'The payment request failed');
+      show({ message: 'Prompt accepted. Approve it on the phone, then wait for status.', requestId: accepted.requestId, provider: accepted.provider });
+      for (let attempt = 1; attempt <= 12; attempt += 1) {
+        await wait(5000);
+        const statusResponse = await fetch('/payments/status?requestId=' + encodeURIComponent(accepted.requestId));
+        const status = await statusResponse.json();
+        if (!statusResponse.ok) throw new Error(status.message || 'Status lookup failed');
+        show({ message: `Status check ${attempt}/12`, requestId: accepted.requestId, provider: status });
+        if (String(status.status || status.transactionStatus || '').toUpperCase() === 'SUCCESS') {
+          show({ message: 'SUCCESS received. Reconcile the transaction in your backend before fulfilment.', requestId: accepted.requestId, provider: status });
+          break;
+        }
+      }
+    } catch (error) {
+      show({ error: error.message });
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
